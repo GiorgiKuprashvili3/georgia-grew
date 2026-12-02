@@ -3,7 +3,7 @@
 A scrollytelling data story on Georgia's 2014 and 2024 censuses.
 Between the two censuses the country gained **215,777** people (+5.8%), but **Tbilisi alone added 222,768**, and **8 of 11 regional units shrank**.
 
-**Live:** _add your GitHub Pages link here after deploying_ · English and Georgian (`#ka`)
+**Live:** https://giorgikuprashvili3.github.io/georgia-grew/ · English and Georgian (`#ka`)
 
 ![Scrolling through the story](docs/preview.gif)
 
