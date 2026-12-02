@@ -1,0 +1,53 @@
+@let T = i18n.t;
+@let r = region();
+@let N = story().national;
+<div class="wrap">
+  <h2>{{ i18n.html('ex_h') }}</h2>
+  <p class="lead">{{ i18n.html('ex_lead') }}</p>
+  <div class="explore">
+    <div>
+      <label for="pick">{{ i18n.html('ex_lab') }}</label>
+      <select id="pick" (change)="pick($any($event.target).value)">
+        <!-- [selected] per option, not [value] on <select>: the options must exist before a value can be selected -->
+        @for (x of sorted(); track x.region_id) {
+          <option [value]="x.region_id" [selected]="x.region_id === picked()">{{ i18n.name(x.region_id, 'full') }}</option>
+        }
+      </select>
+      <div class="card" id="rcard" aria-live="polite">
+        <div class="big">{{ i18n.fmt(r.pop_2024) }}</div><span style="font-size:13px;color:var(--sub)">{{ T('c_res') }}</span>
+        <div class="facts">
+          <div><b [class.up]="r.change_abs > 0" [class.down]="r.change_abs <= 0">{{ i18n.sfmt(r.change_abs) }}</b><span>{{ T('since', { p: i18n.pfmt(r.change_pct) }) }}</span></div>
+          <div><b>{{ T('c_rankv', { a: r.rank_change_pct, b: story().regions.length }) }}</b><span>{{ T('c_rank') }}</span></div>
+          <div><b [class.up]="r.natural_2015_2024 > 0" [class.down]="r.natural_2015_2024 <= 0">{{ i18n.sfmt(r.natural_2015_2024) }}</b><span>{{ T('c_nat') }}</span></div>
+          <div><b [class.up]="r.residual_2015_2024 > 0" [class.down]="r.residual_2015_2024 <= 0">{{ i18n.sfmt(r.residual_2015_2024) }}</b><span>{{ T('c_mig') }}</span></div>
+          <div><b>{{ i18n.pfmt(r.share_2024_pct).replace('+', '') }}</b><span>{{ T('c_share') }}</span></div>
+          <div><b>{{ i18n.pfmt(r.urban_share_2014_pct).replace('+', '') }}</b><span>{{ T('c_urb') }}</span></div>
+        </div>
+        <div class="pair">
+          <div><span>2014</span><i style="background:var(--muted)" [style.width.%]="pair().w14"></i></div>
+          <div><span>2024</span><i [style.width.%]="pair().w24" [style.background]="r.change_abs > 0 ? 'var(--grow)' : 'var(--loss)'"></i></div>
+        </div>
+      </div>
+    </div>
+    <div class="scroll">
+      <table id="rtable">
+        <thead><tr><th>{{ i18n.html('th_r') }}</th><th>2014</th><th>2024</th><th>{{ i18n.html('th_c') }}</th><th>%</th></tr></thead>
+        <tbody>
+          @for (x of sorted(); track x.region_id) {
+            <tr [attr.data-id]="x.region_id" [class.sel]="x.region_id === picked()" (click)="pick(x.region_id)">
+              <td>{{ i18n.name(x.region_id, 'full') }}</td>
+              <td>{{ i18n.fmt(x.pop_2014) }}</td>
+              <td>{{ i18n.fmt(x.pop_2024) }}</td>
+              <td [class.up]="x.change_abs > 0" [class.down]="x.change_abs <= 0">{{ i18n.sfmt(x.change_abs) }}</td>
+              <td [class.up]="x.change_abs > 0" [class.down]="x.change_abs <= 0">{{ i18n.pfmt(x.change_pct) }}</td>
+            </tr>
+          }
+          <tr>
+            <td><b>{{ T('ge') }}</b></td><td><b>{{ i18n.fmt(N.pop_2014) }}</b></td><td><b>{{ i18n.fmt(N.pop_2024) }}</b></td>
+            <td class="up"><b>{{ i18n.sfmt(N.change_abs) }}</b></td><td class="up"><b>{{ i18n.pfmt(N.change_pct) }}</b></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

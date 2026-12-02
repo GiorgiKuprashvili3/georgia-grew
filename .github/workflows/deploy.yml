@@ -1,0 +1,65 @@
+# On every push to main: rebuild the data, run every check, build the Angular app,
+# and publish it to GitHub Pages under /georgia-grew/.
+# The Python checks run first: if a number doesn't match Geostat, nothing gets deployed.
+# One-time setup: repo Settings → Pages → Source: "GitHub Actions".
+name: Build and deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # 1. Data: Python is the only thing that writes story.json (into web-ng/public/data/).
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pandas
+      - name: Build data (fails if totals don't match Geostat)
+        run: python etl/build_story_data.py
+      - name: Check every number in the English and Georgian text
+        run: python etl/check_story_text.py
+
+      # 2. Front end.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: web-ng/package-lock.json
+      - name: Install
+        run: npm ci
+        working-directory: web-ng
+      - name: Unit tests
+        run: npm run test:ci
+        working-directory: web-ng
+      - name: Build Angular (base href for the Pages project URL)
+        run: npm run build:pages
+        working-directory: web-ng
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web-ng/dist/web-ng/browser
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

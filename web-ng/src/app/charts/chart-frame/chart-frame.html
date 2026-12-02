@@ -1,0 +1,50 @@
+<div class="fighead">
+  <h3 id="figtitle">{{ meta().title }}</h3>
+  <button class="tbtn" id="tbtn" aria-controls="dtab" [attr.aria-expanded]="tableOpen()" (click)="tableOpen.set(!tableOpen())">{{ tableOpen() ? i18n.t('chart') : i18n.t('dt') }}</button>
+</div>
+<div class="fig" id="fig" #fig>
+  <svg id="chart" role="img" [attr.aria-label]="meta().title">
+    @let w = size().w;
+    @let h = size().h;
+    @let s = step();
+    @let d = story();
+    @switch (scene()) {
+      @case ('bridge') {
+        <svg:g appWaterfall class="scene" animate.enter="scene-in" animate.leave="scene-out"
+          [step]="s" [width]="w" [height]="h" [items]="d.bridge" [reference]="d.national.change_abs" [label]="bridgeLabel" />
+      }
+      @case ('regions') {
+        <svg:g appTileMapBars class="scene" animate.enter="scene-in" animate.leave="scene-out"
+          [step]="s" [width]="w" [height]="h" [regions]="d.regions" [highlight]="regionHi()" />
+      }
+      @case ('munis') {
+        <svg:g appLollipop class="scene" animate.enter="scene-in" animate.leave="scene-out"
+          [step]="s" [width]="w" [height]="h" [items]="d.municipalities" [highlight]="muniHi()" />
+      }
+      @case ('comp') {
+        <svg:g appSplitBars class="scene" animate.enter="scene-in" animate.leave="scene-out"
+          [step]="s" [width]="w" [height]="h" [rows]="compRows()" [highlight]="compHi()" />
+      }
+      @case ('urban') {
+        <svg:g appUrbanChange class="scene" animate.enter="scene-in" animate.leave="scene-out"
+          [step]="s" [width]="w" [height]="h" [national]="d.national" [share]="d.urban_share" />
+      }
+      @case ('age') {
+        <svg:g appDumbbell class="scene" animate.enter="scene-in" animate.leave="scene-out"
+          [step]="s" [width]="w" [height]="h" [items]="d.ages" [highlight]="ageHi()" />
+      }
+      @case ('cit') {
+        <svg:g appShareBars class="scene" animate.enter="scene-in" animate.leave="scene-out"
+          [step]="s" [width]="w" [height]="h" [groups]="d.citizenship" [top]="d.foreign_top5" />
+      }
+      @case ('proj') {
+        <svg:g appDivergingBars class="scene" animate.enter="scene-in" animate.leave="scene-out"
+          [step]="s" [width]="w" [height]="h" [rows]="projRows()" [heading]="projHeading()" />
+      }
+    }
+  </svg>
+  <div class="dtab" id="dtab" [class.on]="tableOpen()">
+    <table appDataTable [head]="meta().table[0]" [rows]="meta().table[1]"></table>
+  </div>
+</div>
+<div class="src" id="figsrc">{{ meta().src }}</div>

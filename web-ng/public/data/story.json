@@ -1,0 +1,674 @@
+{
+ "meta": {
+  "built": "2026-12-02",
+  "sources": {
+   "census_2024": {
+    "name": "Geostat, Main Results of the 2024 Population and Agricultural Census (22 June 2026)",
+    "url": "https://geostat.ge/media/80541/Main-Results-of-the-2024-Population-and-Agricultural-Census.pdf"
+   },
+   "census_2014": {
+    "name": "Geostat, 2014 General Population Census: Main Results (28 April 2016)",
+    "url": "https://geostat.ge/media/22759/Census_release_ENG_2016.pdf"
+   },
+   "census_2024_final": {
+    "name": "Geostat, 2024 Census Finalized Results (method notes on early enumeration)",
+    "url": "https://geostat.ge/media/78282/2024-Population-and-Agricultural-Census-of-Georgia-Finalized-results.pdf"
+   },
+   "demographic_yearbook_2024": {
+    "name": "Geostat, Demographic Situation in Georgia 2024 (live births and deaths by region, 2015-2024)",
+    "url": "https://geostat.ge/media/74475/%E1%83%93%E1%83%94%E1%83%9B%E1%83%9D%E1%83%92%E1%83%A0%E1%83%90%E1%83%A4%E1%83%98%E1%83%A3%E1%83%9A%E1%83%98-%E1%83%95%E1%83%98%E1%83%97%E1%83%90%E1%83%A0%E1%83%94%E1%83%91%E1%83%90-%E1%83%A1%E1%83%90%E1%83%A5%E1%83%90%E1%83%A0%E1%83%97%E1%83%95%E1%83%94%E1%83%9A%E1%83%9D%E1%83%A8%E1%83%98-2024-.pdf"
+   }
+  },
+  "notes": [
+   "2024 census counts foreign citizens resident for more than 12 months; 'Not identified' is the remainder of the total after citizens and foreign citizens.",
+   "Some high-mountain areas (Mestia, Kazbegi, Lentekhi, parts of Dusheti and Akhmeta) were enumerated in September 2024, earlier than the rest of the country.",
+   "Municipality figures are the extremes Geostat lists in its main results; the full municipality table comes with the next data release step.",
+   "Births and deaths are for calendar years 2015-2024, while the censuses were taken in November 2014 and late 2024. 'Moving in and out' is a residual (total change minus births minus deaths), so it also absorbs differences in census coverage and the foreign residents counted in 2024.",
+   "The 2040 scenarios are a simple linear calculation, not a forecast: each region repeats its recent (2022-2024) births minus deaths every year, plus its 2015-2024 migration times the chosen multiplier."
+  ],
+  "notes_ka": [
+   "2024 წლის აღწერა ითვლის 12 თვეზე მეტი ხნით მცხოვრებ უცხო ქვეყნის მოქალაქეებს; „დაუდგენელი“ არის ჯამის ნაშთი მოქალაქეებისა და უცხო ქვეყნის მოქალაქეების გამოკლებით.",
+   "ზოგიერთ მაღალმთიან ტერიტორიაზე (მესტია, ყაზბეგი, ლენტეხი, დუშეთისა და ახმეტის ნაწილი) აღწერა 2024 წლის სექტემბერში, ქვეყნის დანარჩენ ნაწილზე ადრე ჩატარდა.",
+   "მუნიციპალიტეტების მონაცემები ის უკიდურესობებია, რომლებსაც საქსტატი ძირითად შედეგებში ასახელებს; მუნიციპალიტეტების სრული ცხრილი მონაცემთა შემდეგ ეტაპზე დაემატება.",
+   "შობადობა და სიკვდილიანობა 2015–2024 კალენდარული წლებისაა, აღწერები კი 2014 წლის ნოემბერსა და 2024 წლის ბოლოს ჩატარდა. „მიგრაცია“ ნაშთია (სრულ ცვლილებას გამოკლებული შობადობა და სიკვდილიანობა), ამიტომ ის აღწერის მოცვის სხვაობებსა და 2024 წელს აღრიცხულ უცხოელ მცხოვრებლებსაც მოიცავს.",
+   "2040 წლის სცენარები მარტივი წრფივი გაანგარიშებაა და არა პროგნოზი: თითოეული რეგიონის ბოლო პერიოდის (2022–2024) ბუნებრივი მატება და 2015–2024 წლების მიგრაცია (არჩეული მამრავლით) ყოველწლიურად მეორდება."
+  ]
+ },
+ "national": {
+  "pop_2002": 4371535,
+  "pop_2014": 3713804,
+  "pop_2024": 3929581,
+  "change_abs": 215777,
+  "change_pct": 5.8,
+  "urban_2014": 2122623,
+  "urban_2024": 2455444,
+  "rural_2014": 1591181,
+  "rural_2024": 1474137,
+  "tbilisi_share_pct": {
+   "2002": 24.7,
+   "2014": 29.9,
+   "2024": 33.9
+  },
+  "urban_change": 332821,
+  "rural_change": -117044,
+  "urban_change_pct": 15.7,
+  "rural_change_pct": -7.4,
+  "citizens_change_pct_stated": 2.5,
+  "births_2015_2024": 483027,
+  "deaths_2015_2024": 487185,
+  "natural_2015_2024": -4158,
+  "residual_2015_2024": 219935
+ },
+ "regions": [
+  {
+   "region_id": "TB",
+   "region_en": "Tbilisi",
+   "region_ka": "თბილისი",
+   "pop_2014": 1108717,
+   "pop_2024": 1331485,
+   "urban_2014": 1078297,
+   "rural_2014": 30420,
+   "tile_col": 4,
+   "tile_row": 1,
+   "change_abs": 222768,
+   "change_pct": 20.1,
+   "share_2024_pct": 33.9,
+   "urban_share_2014_pct": 97.3,
+   "rank_change_pct": 2,
+   "births_2015_2024": 153946,
+   "deaths_2015_2024": 132388,
+   "natural_2015_2024": 21558,
+   "residual_2015_2024": 201210,
+   "residual_share_of_change_pct": 90.3,
+   "natural_share_of_change_pct": 9.7
+  },
+  {
+   "region_id": "AJ",
+   "region_en": "Adjara A.R.",
+   "region_ka": "აჭარის ა.რ.",
+   "pop_2014": 333953,
+   "pop_2024": 402929,
+   "urban_2014": 184774,
+   "rural_2014": 149179,
+   "tile_col": 1,
+   "tile_row": 2,
+   "change_abs": 68976,
+   "change_pct": 20.7,
+   "share_2024_pct": 10.3,
+   "urban_share_2014_pct": 55.3,
+   "rank_change_pct": 1,
+   "births_2015_2024": 56090,
+   "deaths_2015_2024": 36452,
+   "natural_2015_2024": 19638,
+   "residual_2015_2024": 49338,
+   "residual_share_of_change_pct": 71.5,
+   "natural_share_of_change_pct": 28.5
+  },
+  {
+   "region_id": "GU",
+   "region_en": "Guria",
+   "region_ka": "გურია",
+   "pop_2014": 113350,
+   "pop_2024": 102408,
+   "urban_2014": 31904,
+   "rural_2014": 81446,
+   "tile_col": 1,
+   "tile_row": 1,
+   "change_abs": -10942,
+   "change_pct": -9.7,
+   "share_2024_pct": 2.6,
+   "urban_share_2014_pct": 28.1,
+   "rank_change_pct": 11,
+   "births_2015_2024": 11779,
+   "deaths_2015_2024": 17347,
+   "natural_2015_2024": -5568,
+   "residual_2015_2024": -5374,
+   "residual_share_of_change_pct": 49.1,
+   "natural_share_of_change_pct": 50.9
+  },
+  {
+   "region_id": "IM",
+   "region_en": "Imereti",
+   "region_ka": "იმერეთი",
+   "pop_2014": 533906,
+   "pop_2024": 510741,
+   "urban_2014": 258510,
+   "rural_2014": 275396,
+   "tile_col": 2,
+   "tile_row": 1,
+   "change_abs": -23165,
+   "change_pct": -4.3,
+   "share_2024_pct": 13.0,
+   "urban_share_2014_pct": 48.4,
+   "rank_change_pct": 6,
+   "births_2015_2024": 62968,
+   "deaths_2015_2024": 83584,
+   "natural_2015_2024": -20616,
+   "residual_2015_2024": -2549,
+   "residual_share_of_change_pct": 11.0,
+   "natural_share_of_change_pct": 89.0
+  },
+  {
+   "region_id": "KA",
+   "region_en": "Kakheti",
+   "region_ka": "კახეთი",
+   "pop_2014": 318583,
+   "pop_2024": 303833,
+   "urban_2014": 71526,
+   "rural_2014": 247057,
+   "tile_col": 5,
+   "tile_row": 1,
+   "change_abs": -14750,
+   "change_pct": -4.6,
+   "share_2024_pct": 7.7,
+   "urban_share_2014_pct": 22.5,
+   "rank_change_pct": 8,
+   "births_2015_2024": 39867,
+   "deaths_2015_2024": 46298,
+   "natural_2015_2024": -6431,
+   "residual_2015_2024": -8319,
+   "residual_share_of_change_pct": 56.4,
+   "natural_share_of_change_pct": 43.6
+  },
+  {
+   "region_id": "MM",
+   "region_en": "Mtskheta-Mtianeti",
+   "region_ka": "მცხეთა-მთიანეთი",
+   "pop_2014": 94573,
+   "pop_2024": 94039,
+   "urban_2014": 21259,
+   "rural_2014": 73314,
+   "tile_col": 4,
+   "tile_row": 0,
+   "change_abs": -534,
+   "change_pct": -0.6,
+   "share_2024_pct": 2.4,
+   "urban_share_2014_pct": 22.5,
+   "rank_change_pct": 4,
+   "births_2015_2024": 10021,
+   "deaths_2015_2024": 13945,
+   "natural_2015_2024": -3924,
+   "residual_2015_2024": 3390,
+   "residual_share_of_change_pct": -634.8,
+   "natural_share_of_change_pct": 734.8
+  },
+  {
+   "region_id": "RL",
+   "region_en": "Racha-Lechkhumi and Kvemo Svaneti",
+   "region_ka": "რაჭა-ლეჩხუმი და ქვემო სვანეთი",
+   "pop_2014": 32089,
+   "pop_2024": 29901,
+   "urban_2014": 6970,
+   "rural_2014": 25119,
+   "tile_col": 2,
+   "tile_row": 0,
+   "change_abs": -2188,
+   "change_pct": -6.8,
+   "share_2024_pct": 0.8,
+   "urban_share_2014_pct": 21.7,
+   "rank_change_pct": 9,
+   "births_2015_2024": 2878,
+   "deaths_2015_2024": 7207,
+   "natural_2015_2024": -4329,
+   "residual_2015_2024": 2141,
+   "residual_share_of_change_pct": -97.9,
+   "natural_share_of_change_pct": 197.9
+  },
+  {
+   "region_id": "SZ",
+   "region_en": "Samegrelo-Zemo Svaneti",
+   "region_ka": "სამეგრელო-ზემო სვანეთი",
+   "pop_2014": 330761,
+   "pop_2024": 305597,
+   "urban_2014": 129391,
+   "rural_2014": 201370,
+   "tile_col": 1,
+   "tile_row": 0,
+   "change_abs": -25164,
+   "change_pct": -7.6,
+   "share_2024_pct": 7.8,
+   "urban_share_2014_pct": 39.1,
+   "rank_change_pct": 10,
+   "births_2015_2024": 36023,
+   "deaths_2015_2024": 49707,
+   "natural_2015_2024": -13684,
+   "residual_2015_2024": -11480,
+   "residual_share_of_change_pct": 45.6,
+   "natural_share_of_change_pct": 54.4
+  },
+  {
+   "region_id": "SJ",
+   "region_en": "Samtskhe-Javakheti",
+   "region_ka": "სამცხე-ჯავახეთი",
+   "pop_2014": 160504,
+   "pop_2024": 155282,
+   "urban_2014": 54663,
+   "rural_2014": 105841,
+   "tile_col": 2,
+   "tile_row": 2,
+   "change_abs": -5222,
+   "change_pct": -3.3,
+   "share_2024_pct": 4.0,
+   "urban_share_2014_pct": 34.1,
+   "rank_change_pct": 5,
+   "births_2015_2024": 19442,
+   "deaths_2015_2024": 19715,
+   "natural_2015_2024": -273,
+   "residual_2015_2024": -4949,
+   "residual_share_of_change_pct": 94.8,
+   "natural_share_of_change_pct": 5.2
+  },
+  {
+   "region_id": "KK",
+   "region_en": "Kvemo Kartli",
+   "region_ka": "ქვემო ქართლი",
+   "pop_2014": 423986,
+   "pop_2024": 441630,
+   "urban_2014": 180118,
+   "rural_2014": 243868,
+   "tile_col": 4,
+   "tile_row": 2,
+   "change_abs": 17644,
+   "change_pct": 4.2,
+   "share_2024_pct": 11.2,
+   "urban_share_2014_pct": 42.5,
+   "rank_change_pct": 3,
+   "births_2015_2024": 58253,
+   "deaths_2015_2024": 46060,
+   "natural_2015_2024": 12193,
+   "residual_2015_2024": 5451,
+   "residual_share_of_change_pct": 30.9,
+   "natural_share_of_change_pct": 69.1
+  },
+  {
+   "region_id": "SK",
+   "region_en": "Shida Kartli",
+   "region_ka": "შიდა ქართლი",
+   "pop_2014": 263382,
+   "pop_2024": 251736,
+   "urban_2014": 105211,
+   "rural_2014": 158171,
+   "tile_col": 3,
+   "tile_row": 1,
+   "change_abs": -11646,
+   "change_pct": -4.4,
+   "share_2024_pct": 6.4,
+   "urban_share_2014_pct": 39.9,
+   "rank_change_pct": 7,
+   "births_2015_2024": 31760,
+   "deaths_2015_2024": 34482,
+   "natural_2015_2024": -2722,
+   "residual_2015_2024": -8924,
+   "residual_share_of_change_pct": 76.6,
+   "natural_share_of_change_pct": 23.4
+  }
+ ],
+ "bridge": [
+  {
+   "id": "TB",
+   "label": "Tbilisi",
+   "value": 222768,
+   "kind": "delta"
+  },
+  {
+   "id": "AJ",
+   "label": "Adjara A.R.",
+   "value": 68976,
+   "kind": "delta"
+  },
+  {
+   "id": "KK",
+   "label": "Kvemo Kartli",
+   "value": 17644,
+   "kind": "delta"
+  },
+  {
+   "id": "OTHER",
+   "label": "8 other regions",
+   "value": -93611,
+   "kind": "delta"
+  },
+  {
+   "id": "GE",
+   "label": "Georgia",
+   "value": 215777,
+   "kind": "total"
+  }
+ ],
+ "urban_share": [
+  {
+   "year": 1897,
+   "urban_pct": 15.3,
+   "tbilisi_pop": 159600
+  },
+  {
+   "year": 1926,
+   "urban_pct": 22.3,
+   "tbilisi_pop": 294000
+  },
+  {
+   "year": 1939,
+   "urban_pct": 30.1,
+   "tbilisi_pop": 519200
+  },
+  {
+   "year": 1959,
+   "urban_pct": 41.7,
+   "tbilisi_pop": 703000
+  },
+  {
+   "year": 1970,
+   "urban_pct": 47.3,
+   "tbilisi_pop": 889000
+  },
+  {
+   "year": 1979,
+   "urban_pct": 51.0,
+   "tbilisi_pop": 1056140
+  },
+  {
+   "year": 1989,
+   "urban_pct": 55.4,
+   "tbilisi_pop": 1246936
+  },
+  {
+   "year": 2002,
+   "urban_pct": 52.3,
+   "tbilisi_pop": 1081679
+  },
+  {
+   "year": 2014,
+   "urban_pct": 57.2,
+   "tbilisi_pop": 1108717
+  },
+  {
+   "year": 2024,
+   "urban_pct": 62.5,
+   "tbilisi_pop": 1331485
+  }
+ ],
+ "municipalities": [
+  {
+   "municipality_en": "Batumi",
+   "municipality_ka": "ბათუმი",
+   "region_id": "AJ",
+   "change_pct_2014_2024": 54.2,
+   "pop_2024": 235668.0,
+   "note": null
+  },
+  {
+   "municipality_en": "Kazbegi",
+   "municipality_ka": "ყაზბეგი",
+   "region_id": "MM",
+   "change_pct_2014_2024": 28.8,
+   "pop_2024": null,
+   "note": "enumerated early (September 2024)"
+  },
+  {
+   "municipality_en": "Lentekhi",
+   "municipality_ka": "ლენტეხი",
+   "region_id": "RL",
+   "change_pct_2014_2024": 17.5,
+   "pop_2024": null,
+   "note": "enumerated early (September 2024)"
+  },
+  {
+   "municipality_en": "Marneuli",
+   "municipality_ka": "მარნეული",
+   "region_id": "KK",
+   "change_pct_2014_2024": 11.0,
+   "pop_2024": null,
+   "note": null
+  },
+  {
+   "municipality_en": "Kutaisi",
+   "municipality_ka": "ქუთაისი",
+   "region_id": "IM",
+   "change_pct_2014_2024": 9.0,
+   "pop_2024": null,
+   "note": null
+  },
+  {
+   "municipality_en": "Rustavi",
+   "municipality_ka": "რუსთავი",
+   "region_id": "KK",
+   "change_pct_2014_2024": 5.6,
+   "pop_2024": null,
+   "note": null
+  },
+  {
+   "municipality_en": "Tkibuli",
+   "municipality_ka": "ტყიბული",
+   "region_id": "IM",
+   "change_pct_2014_2024": -14.9,
+   "pop_2024": null,
+   "note": null
+  },
+  {
+   "municipality_en": "Tskaltubo",
+   "municipality_ka": "წყალტუბო",
+   "region_id": "IM",
+   "change_pct_2014_2024": -15.1,
+   "pop_2024": null,
+   "note": null
+  },
+  {
+   "municipality_en": "Tsageri",
+   "municipality_ka": "ცაგერი",
+   "region_id": "RL",
+   "change_pct_2014_2024": -18.2,
+   "pop_2024": null,
+   "note": null
+  },
+  {
+   "municipality_en": "Shuakhevi",
+   "municipality_ka": "შუახევი",
+   "region_id": "AJ",
+   "change_pct_2014_2024": -26.2,
+   "pop_2024": null,
+   "note": null
+  },
+  {
+   "municipality_en": "Khulo",
+   "municipality_ka": "ხულო",
+   "region_id": "AJ",
+   "change_pct_2014_2024": -29.9,
+   "pop_2024": null,
+   "note": null
+  }
+ ],
+ "ages": [
+  {
+   "age_group": "0-14",
+   "pct_2014": 18.6,
+   "pct_2024": 19.6,
+   "persons_2024": 770823
+  },
+  {
+   "age_group": "15-64",
+   "pct_2014": 67.1,
+   "pct_2024": 62.8,
+   "persons_2024": 2466058
+  },
+  {
+   "age_group": "65+",
+   "pct_2014": 14.3,
+   "pct_2024": 17.6,
+   "persons_2024": 692700
+  }
+ ],
+ "citizenship": [
+  {
+   "group": "Georgian citizens",
+   "group_ka": "საქართველოს მოქალაქეები",
+   "persons": 3775415,
+   "share_pct": 96.1
+  },
+  {
+   "group": "Foreign citizens",
+   "group_ka": "უცხო ქვეყნის მოქალაქეები",
+   "persons": 133857,
+   "share_pct": 3.4
+  },
+  {
+   "group": "Not identified",
+   "group_ka": "დაუდგენელი",
+   "persons": 20309,
+   "share_pct": 0.5
+  }
+ ],
+ "foreign_top5": [
+  {
+   "citizenship": "Russia",
+   "citizenship_ka": "რუსეთი",
+   "persons": 37715
+  },
+  {
+   "citizenship": "India",
+   "citizenship_ka": "ინდოეთი",
+   "persons": 23925
+  },
+  {
+   "citizenship": "Ukraine",
+   "citizenship_ka": "უკრაინა",
+   "persons": 11542
+  },
+  {
+   "citizenship": "Azerbaijan",
+   "citizenship_ka": "აზერბაიჯანი",
+   "persons": 8309
+  },
+  {
+   "citizenship": "Armenia",
+   "citizenship_ka": "სომხეთი",
+   "persons": 5381
+  }
+ ],
+ "projection": {
+  "base_year": 2024,
+  "target_year": 2040,
+  "years_ahead": 16,
+  "regions": [
+   {
+    "region_id": "TB",
+    "pop_2024": 1331485,
+    "nat_per_year": 1157,
+    "mig_per_year": 20121,
+    "pop_2040_m0": 1349997,
+    "chg_pct_m0": 1.4,
+    "pop_2040_m1": 1671933,
+    "chg_pct_m1": 25.6
+   },
+   {
+    "region_id": "AJ",
+    "pop_2024": 402929,
+    "nat_per_year": 1550,
+    "mig_per_year": 4934,
+    "pop_2040_m0": 427729,
+    "chg_pct_m0": 6.2,
+    "pop_2040_m1": 506673,
+    "chg_pct_m1": 25.7
+   },
+   {
+    "region_id": "GU",
+    "pop_2024": 102408,
+    "nat_per_year": -690,
+    "mig_per_year": -537,
+    "pop_2040_m0": 91368,
+    "chg_pct_m0": -10.8,
+    "pop_2040_m1": 82776,
+    "chg_pct_m1": -19.2
+   },
+   {
+    "region_id": "IM",
+    "pop_2024": 510741,
+    "nat_per_year": -2625,
+    "mig_per_year": -255,
+    "pop_2040_m0": 468741,
+    "chg_pct_m0": -8.2,
+    "pop_2040_m1": 464661,
+    "chg_pct_m1": -9.0
+   },
+   {
+    "region_id": "KA",
+    "pop_2024": 303833,
+    "nat_per_year": -965,
+    "mig_per_year": -832,
+    "pop_2040_m0": 288393,
+    "chg_pct_m0": -5.1,
+    "pop_2040_m1": 275081,
+    "chg_pct_m1": -9.5
+   },
+   {
+    "region_id": "MM",
+    "pop_2024": 94039,
+    "nat_per_year": -508,
+    "mig_per_year": 339,
+    "pop_2040_m0": 85911,
+    "chg_pct_m0": -8.6,
+    "pop_2040_m1": 91335,
+    "chg_pct_m1": -2.9
+   },
+   {
+    "region_id": "RL",
+    "pop_2024": 29901,
+    "nat_per_year": -373,
+    "mig_per_year": 214,
+    "pop_2040_m0": 23933,
+    "chg_pct_m0": -20.0,
+    "pop_2040_m1": 27357,
+    "chg_pct_m1": -8.5
+   },
+   {
+    "region_id": "SZ",
+    "pop_2024": 305597,
+    "nat_per_year": -1833,
+    "mig_per_year": -1148,
+    "pop_2040_m0": 276269,
+    "chg_pct_m0": -9.6,
+    "pop_2040_m1": 257901,
+    "chg_pct_m1": -15.6
+   },
+   {
+    "region_id": "SJ",
+    "pop_2024": 155282,
+    "nat_per_year": -185,
+    "mig_per_year": -495,
+    "pop_2040_m0": 152322,
+    "chg_pct_m0": -1.9,
+    "pop_2040_m1": 144402,
+    "chg_pct_m1": -7.0
+   },
+   {
+    "region_id": "KK",
+    "pop_2024": 441630,
+    "nat_per_year": 519,
+    "mig_per_year": 545,
+    "pop_2040_m0": 449934,
+    "chg_pct_m0": 1.9,
+    "pop_2040_m1": 458654,
+    "chg_pct_m1": 3.9
+   },
+   {
+    "region_id": "SK",
+    "pop_2024": 251736,
+    "nat_per_year": -655,
+    "mig_per_year": -892,
+    "pop_2040_m0": 241256,
+    "chg_pct_m0": -4.2,
+    "pop_2040_m1": 226984,
+    "chg_pct_m1": -9.8
+   }
+  ],
+  "national": {
+   "pop_2040_m0": 3855853,
+   "pop_2040_m1": 4207757,
+   "million_m0": 3.86,
+   "million_m1": 4.21,
+   "tbilisi_share_2040_m1_pct": 39.7,
+   "regions_natural_decline": 8,
+   "regions_shrinking_m0": 8,
+   "regions_shrinking_m1": 8
+  }
+ }
+}

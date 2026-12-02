@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Georgia Grew</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Noto+Sans+Georgian:wght@400;600&family=Noto+Serif+Georgian:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a newspaper graphics-desk long read, calm and exact
+   IDEA the census ledger turned into a weekly leader page: finding as headline, one chart that changes as you read
+   PICTURE hero: every 1,000 residents as a square, Tbilisi in slate; then one sticky chart that morphs per step
+   COLOUR white ground, ink #121212, slate #2e6f8e for growth, red #e3120b for decline, pale panels #e3ecf0
+   TYPE Source Serif 4 / Noto Serif Georgian 600 headlines + Inter / Noto Sans Georgian text
+   LAYOUT laptop: title across the top, square field beneath; story = text column left, sticky chart right. phone: chart pinned on top, text cards scroll over */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10191e);--ink:light-dark(#121212,#e8eef1);--sub:light-dark(#55656d,#9db0b9);--rule:light-dark(#d5dde1,#2a3a42);--panel:light-dark(#e3ecf0,#17252c);--grow:light-dark(#2e6f8e,#6fb3d2);--loss:light-dark(#e3120b,#ff6a5c);--muted:light-dark(#c3ced3,#3b4c55);--red:light-dark(#e3120b,#ff6a5c)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Noto Sans Georgian",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Source Serif 4","Noto Serif Georgian",Georgia,serif;font-weight:600;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0}
+:lang(ka) h1,:lang(ka) h2,:lang(ka) h3{letter-spacing:0;line-height:1.2}
+a{color:var(--grow)}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(5vw,16px)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.tab{display:inline-block;background:var(--red);color:#fff;font-weight:600;font-size:13px;padding:4px 10px}
+.hero{padding-block:clamp(24px,4vw,48px) 24px}
+.hero h1{font-size:clamp(34px,5.2vw,52px);max-width:21ch}
+:lang(ka) .hero h1{font-size:clamp(28px,4.2vw,44px);max-width:24ch}
+.dek{font-size:clamp(17px,1.6vw,19px);max-width:62ch;margin:16px 0 0}
+.by{font-size:13px;color:var(--sub);margin-top:12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5em,1fr));margin-top:28px;border-top:1px solid var(--ink)}
+.kpi{padding:12px 16px 12px 0;border-right:1px solid var(--rule)}
+.kpi:last-child{border-right:0}
+.kpi b{display:block;font-family:"Source Serif 4","Noto Serif Georgian",Georgia,serif;font-size:clamp(24px,3vw,32px);line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.kpi span{font-size:13px;color:var(--sub)}
+.up{color:var(--grow)}.down{color:var(--loss)}
+.field{position:relative;height:clamp(200px,26vw,300px);margin-top:24px}
+.field canvas{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--sub);margin-top:10px}
+.legend i{display:inline-block;width:11px;height:11px;margin-right:6px;vertical-align:-1px}
+.story{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);border-top:1px solid var(--rule);margin-top:40px}
+.figwrap{position:sticky;top:0;height:100svh;display:flex;flex-direction:column;justify-content:center;padding-block:24px;order:2}
+.fighead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:6px}
+.fighead h3{font-size:19px}
+.fig{position:relative;flex:0 1 min(72svh,600px);min-height:300px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.src{font-size:13px;color:var(--sub);margin-top:6px}
+.tbtn{font:600 13px Inter,"Noto Sans Georgian",sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--rule);padding:8px 12px;min-height:40px;cursor:pointer;white-space:nowrap}
+.tbtn:hover{border-color:var(--ink)}
+.tbtn:focus-visible,select:focus-visible{outline:2px solid var(--grow);outline-offset:2px}
+.dtab{position:absolute;inset:0;background:var(--bg);overflow:auto;border:1px solid var(--rule);padding:12px;display:none;z-index:3}
+.dtab.on{display:block}
+.steps{order:1;padding-bottom:30svh}
+.step{min-height:88svh;display:flex;flex-direction:column;justify-content:center;opacity:.32;transition:opacity .3s}
+.step.on{opacity:1}
+.step h2{font-size:clamp(26px,3vw,34px);margin-bottom:14px}
+.step p{margin:0;max-width:44ch;font-size:17px}
+.step .num{font-weight:600}
+svg text{font-family:Inter,"Noto Sans Georgian",system-ui,sans-serif;font-size:13px;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+svg text.q{fill:var(--sub)}
+svg text.nos{stroke:none}
+.band{padding-block:clamp(36px,5vw,64px);border-top:1px solid var(--rule)}
+.band h2{font-size:clamp(28px,3.4vw,40px);margin-bottom:12px}
+.lead{max-width:62ch;font-size:17px;margin:0 0 24px}
+.explore{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(20px,3vw,40px);align-items:start}
+label{display:block;font-weight:600;font-size:13px;margin-bottom:6px}
+select{font:16px Inter,"Noto Sans Georgian",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--ink);padding:10px 12px;width:100%;min-height:44px}
+.card{background:var(--panel);padding:20px;margin-top:16px}
+.card .big{font-family:"Source Serif 4","Noto Serif Georgian",Georgia,serif;font-size:clamp(36px,5vw,52px);line-height:1;font-variant-numeric:tabular-nums}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:14px 20px;margin-top:16px}
+.facts b{display:block;font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.facts span{font-size:13px;color:var(--sub)}
+.pair{margin-top:18px;display:grid;gap:6px}
+.pair div{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:8px;align-items:center;font-size:13px}
+.pair i{display:block;height:14px}
+.future{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(20px,3vw,40px);align-items:start}
+.mrow{display:flex;align-items:center;gap:14px}
+input[type=range]{flex:1;height:44px;accent-color:var(--grow);margin:0}
+input[type=range]:focus-visible{outline:2px solid var(--grow);outline-offset:2px}
+output{font:600 20px Inter,sans-serif;min-width:4.2em;text-align:right;font-variant-numeric:tabular-nums}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.presets .tbtn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.frows{display:grid;gap:6px}
+.fr{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 4.6em;gap:10px;align-items:center;font-size:14px}
+.fr .trk{position:relative;height:18px;border-left:0}
+.fr .trk::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;border-left:1px solid var(--ink)}
+.fr .trk i{position:absolute;top:0;height:100%;transition:all .35s}
+.fr b{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fhead{font-size:13px;color:var(--sub);display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 4.6em;gap:10px;border-bottom:1px solid var(--ink);padding-bottom:6px;margin-bottom:4px}
+.fhead span:nth-child(2){display:flex;justify-content:space-between}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+th{font-size:13px;color:var(--sub);font-weight:600;border-bottom:1px solid var(--ink)}
+tr[data-id]{cursor:pointer}
+tr.sel td{background:var(--panel)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(18em,1fr));gap:24px 40px}
+.cols h3{font-size:20px;margin-bottom:8px}
+.cols ul{margin:0;padding-left:18px}
+.cols li{margin-bottom:8px}
+footer{padding-block:28px;font-size:13px;color:var(--sub);border-top:1px solid var(--ink)}
+@media(max-width:899px){
+.story{grid-template-columns:minmax(0,1fr);gap:0}
+.figwrap{order:0;height:52svh;padding:10px 0 6px;background:var(--bg);z-index:0;justify-content:flex-start}
+.fig{flex:1 1 auto;min-height:0}
+.fighead h3{font-size:16px}
+.steps{position:relative;z-index:1}
+.step{min-height:100svh;justify-content:flex-start;padding-top:2svh;opacity:1}
+.step>div{background:var(--bg);border:1px solid var(--rule);padding:16px;box-shadow:0 1px 0 var(--rule)}
+.explore{grid-template-columns:minmax(0,1fr)}
+.future{grid-template-columns:minmax(0,1fr)}
+.fmid{display:none}
+.fr,.fhead{grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 4.2em;font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){.fr .trk i{transition:none}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
+@media(prefers-reduced-motion:reduce){.step{transition:none}}
+</style>
+</head>
+<body>
+<header class="wrap hero">
+  <div class="top"><span class="tab" data-k="tab">Census 2024</span><button class="tbtn" id="lang" lang="ka">ქართული</button></div>
+  <h1 data-k="h1">Georgia grew. Most of Georgia didn't.</h1>
+  <p class="dek" data-k="dek">The 2024 census counted <b>3,929,581</b> people, 215,777 more than in 2014. But the gain landed in three places. Eight of Georgia's eleven regional units lost people, and the countryside lost the most.</p>
+  <p class="by" data-k="by">A data story by Giorgi Kuprashvili · Data: Geostat censuses 2014 and 2024, vital statistics 2015–2024</p>
+  <div class="kpis" id="kpis"></div>
+  <div class="field" aria-hidden="true"><canvas id="field"></canvas></div>
+  <div class="legend" id="legend"></div>
+</header>
+
+<main>
+<section class="wrap story" aria-label="Scrolling story">
+  <div class="figwrap">
+    <div class="fighead"><h3 id="figtitle"></h3><button class="tbtn" id="tbtn" aria-expanded="false" aria-controls="dtab">Data table</button></div>
+    <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Chart"></svg><div class="dtab" id="dtab"></div></div>
+    <div class="src" id="figsrc"></div>
+  </div>
+  <div class="steps">
+    <div class="step" data-scene="bridge" data-s="0"><div data-k="b0"><h2>A country that grew</h2><p>Between the 2014 and 2024 censuses, Georgia's population rose from 3,713,804 to 3,929,581. That's <span class="num">215,777 more people</span>, or +5.8%.</p></div></div>
+    <div class="step" data-scene="bridge" data-s="1"><div data-k="b1"><p>Now split that gain by place. <span class="num">Tbilisi alone added 222,768 residents</span>, a 20.1% jump. That's more than the whole country gained.</p></div></div>
+    <div class="step" data-scene="bridge" data-s="2"><div data-k="b2"><p>Adjara added 68,976 and Kvemo Kartli 17,644. The <span class="num">other 8 regions together lost 93,611</span>. Outside these three places, Georgia shrank.</p></div></div>
+
+    <div class="step" data-scene="regions" data-s="0"><div data-k="r0"><h2>Three up, eight down</h2><p>On this schematic map, each tile is one of Georgia's 11 regional units, counting Tbilisi. Slate means growth, red means decline. Only Tbilisi, Adjara and Kvemo Kartli grew.</p></div></div>
+    <div class="step" data-scene="regions" data-s="1"><div data-k="r1"><p>Ranked by rate, <span class="num">Adjara (+20.7%)</span> edges out Tbilisi (+20.1%). At the bottom, <span class="num">Guria lost 9.7%</span> of its people, almost one in ten.</p></div></div>
+    <div class="step" data-scene="regions" data-s="2"><div data-k="r2"><p>In absolute numbers, the biggest losses were in <span class="num">Samegrelo-Zemo Svaneti (−25,164)</span> and <span class="num">Imereti (−23,165)</span>. Together that's more than the entire population of Racha-Lechkhumi and Kvemo Svaneti (29,901).</p></div></div>
+
+    <div class="step" data-scene="munis" data-s="0"><div data-k="m0"><h2>Inside the regions</h2><p>At the municipal level the range gets wider. These are the steepest gains and losses that Geostat highlights in its census report.</p></div></div>
+    <div class="step" data-scene="munis" data-s="1"><div data-k="m1"><p>Adjara has both extremes. <span class="num">Batumi grew 54.2%</span> to 235,668 people, while the mountain municipalities of <span class="num">Khulo (−29.9%)</span> and Shuakhevi (−26.2%) lost more than a quarter. The regional total hides two different stories.</p></div></div>
+    <div class="step" data-scene="munis" data-s="2"><div data-k="m2"><p>Imereti and Lechkhumi saw deep losses too: Tkibuli −14.9%, Tskaltubo −15.1% and <span class="num">Tsageri −18.2%</span>.</p></div></div>
+    <div class="step" data-scene="munis" data-s="3"><div data-k="m3"><p>Two mountain municipalities grew fast: <span class="num">Kazbegi +28.8%</span> and Lentekhi +17.5%. Both were counted early, in September 2024, so check that before reading much into the rise.</p></div></div>
+
+    <div class="step" data-scene="comp" data-s="0"><div data-k="c0"><h2>Left, or never born?</h2><p>A population changes in two ways: births minus deaths, and people moving in or out. Over 2015–2024, Georgia recorded <span class="num">4,158 more deaths than births</span>. So the entire national gain came from movement, including the foreign residents counted in 2024.</p></div></div>
+    <div class="step" data-scene="comp" data-s="1"><div data-k="c1"><p>Tbilisi's growth is <span class="num">90% movement</span>: +201,210 from people moving in, against +21,558 from births minus deaths.</p></div></div>
+    <div class="step" data-scene="comp" data-s="2"><div data-k="c2"><p>Among the regions that shrank, the causes differ. In <span class="num">Imereti, deaths exceeded births by 20,616</span>, 89% of its loss. Samegrelo-Zemo Svaneti lost about as much to deaths (−13,684) as to people leaving (−11,480).</p></div></div>
+
+    <div class="step" data-scene="urban" data-s="0"><div data-k="u0"><h2>Town gains, village losses</h2><p>Urban settlements gained <span class="num">332,821 residents (+15.7%)</span>. Rural settlements lost <span class="num">117,044 (−7.4%)</span>. The countryside shrank while the country grew.</p></div></div>
+    <div class="step" data-scene="urban" data-s="1"><div data-k="u1"><p>The shift has been going on for over a century. In 1897, 15.3% of the people here lived in towns. By 2024 it was <span class="num">62.5%</span>, and <span class="num">one in three residents lives in Tbilisi</span> (33.9%, up from 29.9% in 2014).</p></div></div>
+
+    <div class="step" data-scene="age" data-s="0"><div data-k="a0"><h2>An older working age</h2><p>The working-age share (15–64) fell from 67.1% to <span class="num">62.8%</span>. People aged 65 and over rose from 14.3% to <span class="num">17.6%</span>, now 692,700 people.</p></div></div>
+    <div class="step" data-scene="age" data-s="1"><div data-k="a1"><p>The share of children (0–14) rose slightly, from 18.6% to 19.6%. The squeeze is in the middle: fewer people in their working years support more people on both sides.</p></div></div>
+
+    <div class="step" data-scene="cit" data-s="0"><div data-k="z0"><h2>Who is counted</h2><p>The 2024 census counts everyone living in Georgia for more than 12 months, including <span class="num">133,857 foreign citizens</span> (3.4%). The number of Georgian citizens grew 2.5%, less than half the headline 5.8%.</p></div></div>
+    <div class="step" data-scene="cit" data-s="1"><div data-k="z1"><p>The largest groups of foreign citizens are from Russia (37,715), India (23,925) and Ukraine (11,542), followed by Azerbaijan and Armenia.</p></div></div>
+
+    <div class="step" data-scene="proj" data-s="0"><div data-k="p0"><h2>2040, if the decade repeats</h2><p>If the last decade repeats, Georgia reaches about <span class="num">4.21 million</span> by 2040. But almost all of the gain goes to Tbilisi and Adjara: <span class="num">Tbilisi would hold 39.7%</span> of the country, while 8 regions keep shrinking, Guria by 19.2%.</p></div></div>
+    <div class="step" data-scene="proj" data-s="1"><div data-k="p1"><p>If nobody moved in or out, Georgia would shrink to about <span class="num">3.86 million</span>. Deaths already outnumber births in 8 of 11 regions, and Racha-Lechkhumi and Kvemo Svaneti would lose a fifth of its people.</p></div></div>
+  </div>
+</section>
+
+<section class="band" id="future">
+  <div class="wrap">
+    <h2 data-k="f_h">Choose a future</h2>
+    <p class="lead" data-k="f_lead">Drag the slider to set how much of the 2015–2024 migration repeats each year until 2040. Births minus deaths stay at their 2022–2024 pace. This is a scenario, not a forecast.</p>
+    <div class="future">
+      <div>
+        <label for="mig" id="miglab"></label>
+        <div class="mrow"><input type="range" id="mig" min="0" max="150" step="10" value="100"><output id="migval" for="mig"></output></div>
+        <div class="presets" id="presets"></div>
+        <div class="card" id="fcard" aria-live="polite"></div>
+      </div>
+      <div class="frows" id="frows"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="explore">
+  <div class="wrap">
+    <h2 data-k="ex_h">Find your region</h2>
+    <p class="lead" data-k="ex_lead">Pick a region to see how it changed between the censuses, and why. The table ranks all eleven by growth rate.</p>
+    <div class="explore">
+      <div>
+        <label for="pick" data-k="ex_lab">Region</label>
+        <select id="pick"></select>
+        <div class="card" id="rcard" aria-live="polite"></div>
+      </div>
+      <div class="scroll"><table id="rtable"><thead><tr><th data-k="th_r">Region</th><th>2014</th><th>2024</th><th data-k="th_c">Change</th><th>%</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="methods">
+  <div class="wrap cols">
+    <div><h3 data-k="m_src">Sources</h3><ul id="srclist"></ul></div>
+    <div><h3 data-k="m_notes">Notes on the data</h3><ul id="notes"></ul></div>
+    <div><h3 data-k="m_next">Coming in the full version</h3><ul data-k="coming"><li>Every municipality on a real map, 2014 vs 2024</li><li>Villages: settlement-level change once Geostat releases the 2024 tables</li><li>Angular version of this page</li></ul></div>
+  </div>
+</section>
+</main>
+<footer class="wrap" data-k="foot">Built by Giorgi Kuprashvili · <a href="https://github.com/GiorgiKuprashvili3">GitHub</a> · Every number on this page is generated from Geostat tables by a checked data pipeline.</footer>
+
+<script>/*__D3__*/</script>
+<script>
+{
+const DATA = /*__DATA__*/null;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const DUR = reduced ? 0 : 750;
+const N = DATA.national, R = DATA.regions;
+
+/* ---------- language ---------- */
+/*KA-START*/
+const KAH = {
+  tab: 'აღწერა 2024',
+  h1: 'საქართველო გაიზარდა, მისი უმეტესი ნაწილი კი შემცირდა.',
+  dek: '2024 წლის აღწერით საქართველოში <b>3 929 581</b> ადამიანი ცხოვრობს, 2014 წელთან შედარებით 215 777-ით მეტი. მაგრამ ზრდა სამ ადგილზე მოვიდა. თერთმეტი რეგიონული ერთეულიდან რვაში მოსახლეობა შემცირდა, ყველაზე მეტად კი სოფლად.',
+  by: 'მონაცემთა ისტორია: გიორგი კუპრაშვილი · მონაცემები: საქსტატი, 2014 და 2024 წლების აღწერები, დემოგრაფიული სტატისტიკა 2015–2024',
+  b0: '<h2>ქვეყანა, რომელიც გაიზარდა</h2><p>2014 და 2024 წლების აღწერებს შორის საქართველოს მოსახლეობა 3 713 804-დან 3 929 581-მდე გაიზარდა. ეს <span class="num">215 777 ადამიანით მეტია</span>, ანუ +5,8%.</p>',
+  b1: '<p>ახლა ეს ზრდა ადგილების მიხედვით დავყოთ. <span class="num">მხოლოდ თბილისს 222 768 მცხოვრები შეემატა</span>, ანუ 20,1%. ეს მთელი ქვეყნის ზრდაზე მეტია.</p>',
+  b2: '<p>აჭარას 68 976 მცხოვრები შეემატა, ქვემო ქართლს კი 17 644. <span class="num">დანარჩენმა 8 რეგიონმა ერთად 93 611 ადამიანი დაკარგა</span>. ამ სამი ადგილის გარეთ საქართველო შემცირდა.</p>',
+  r0: '<h2>სამი ზევით, რვა ქვევით</h2><p>ამ სქემატურ რუკაზე თითოეული ფილა საქართველოს 11 რეგიონული ერთეულიდან ერთ-ერთია, თბილისის ჩათვლით. ლურჯი ზრდას ნიშნავს, წითელი კლებას. მხოლოდ თბილისი, აჭარა და ქვემო ქართლი გაიზარდა.</p>',
+  r1: '<p>ზრდის ტემპით <span class="num">აჭარა (+20,7%)</span> ოდნავ უსწრებს თბილისს (+20,1%). ბოლოში <span class="num">გურიამ მოსახლეობის 9,7% დაკარგა</span>, თითქმის ყოველი მეათე.</p>',
+  r2: '<p>აბსოლუტურ რიცხვებში ყველაზე დიდი დანაკარგი იყო <span class="num">სამეგრელო-ზემო სვანეთში (−25 164)</span> და <span class="num">იმერეთში (−23 165)</span>. ერთად ეს მეტია, ვიდრე რაჭა-ლეჩხუმისა და ქვემო სვანეთის მთელი მოსახლეობა (29 901).</p>',
+  m0: '<h2>რეგიონების შიგნით</h2><p>მუნიციპალიტეტების დონეზე სხვაობა კიდევ უფრო დიდია. ესაა ყველაზე მკვეთრი ზრდა და კლება, რომელსაც საქსტატი აღწერის ანგარიშში გამოყოფს.</p>',
+  m1: '<p>აჭარაში ორივე უკიდურესობაა. <span class="num">ბათუმი 54,2%-ით გაიზარდა</span> და 235 668 მცხოვრებს მიაღწია, მაშინ როცა მთიანმა მუნიციპალიტეტებმა, <span class="num">ხულომ (−29,9%)</span> და შუახევმა (−26,2%), მოსახლეობის მეოთხედზე მეტი დაკარგეს. რეგიონის ჯამი ორ განსხვავებულ ამბავს მალავს.</p>',
+  m2: '<p>დიდი დანაკარგია იმერეთსა და ლეჩხუმშიც: ტყიბული −14,9%, წყალტუბო −15,1% და <span class="num">ცაგერი −18,2%</span>.</p>',
+  m3: '<p>ორი მთიანი მუნიციპალიტეტი სწრაფად გაიზარდა: <span class="num">ყაზბეგი +28,8%</span> და ლენტეხი +17,5%. ორივეში აღწერა ადრე, 2024 წლის სექტემბერში ჩატარდა, ამიტომ ამ ზრდის შეფასებისას ეს გასათვალისწინებელია.</p>',
+  c0: '<h2>წავიდნენ თუ არ დაიბადნენ?</h2><p>მოსახლეობა ორი გზით იცვლება: შობადობისა და სიკვდილიანობის სხვაობით და ადამიანების შემოსვლა-გასვლით. 2015–2024 წლებში საქართველოში <span class="num">გარდაცვლილთა რიცხვმა შობილთა რიცხვს 4 158-ით გადააჭარბა</span>. ესე იგი, ქვეყნის მთელი ზრდა მიგრაციიდან მოდის, 2024 წელს აღრიცხული უცხოელი მცხოვრებლების ჩათვლით.</p>',
+  c1: '<p>თბილისის ზრდის <span class="num">90% მიგრაციაა</span>: +201 210 შემოსულთა ხარჯზე, შობადობისა და სიკვდილიანობის სხვაობის +21 558-ის საპირისპიროდ.</p>',
+  c2: '<p>შემცირებულ რეგიონებში მიზეზები განსხვავდება. <span class="num">იმერეთში გარდაცვლილთა რიცხვმა შობილთას 20 616-ით გადააჭარბა</span>, რაც მისი დანაკარგის 89%-ია. სამეგრელო-ზემო სვანეთმა დაახლოებით იმდენივე დაკარგა სიკვდილიანობით (−13 684), რამდენიც წასვლით (−11 480).</p>',
+  u0: '<h2>ქალაქები იზრდება, სოფლები იცლება</h2><p>ქალაქის ტიპის დასახლებებს <span class="num">332 821 მცხოვრები შეემატა (+15,7%)</span>. სოფლებმა <span class="num">117 044 დაკარგეს (−7,4%)</span>. სოფელი შემცირდა მაშინ, როცა ქვეყანა გაიზარდა.</p>',
+  u1: '<p>ეს ცვლილება საუკუნეზე მეტია გრძელდება. 1897 წელს აქაური მოსახლეობის 15,3% ცხოვრობდა ქალაქებში. 2024 წლისთვის ეს <span class="num">62,5%</span> გახდა, და <span class="num">ყოველი მესამე მცხოვრები თბილისშია</span> (33,9%, 2014 წელს 29,9%).</p>',
+  a0: '<h2>შრომისუნარიანი ასაკი ვიწროვდება</h2><p>შრომისუნარიანი ასაკის (15–64) წილი 67,1%-დან <span class="num">62,8%-მდე</span> შემცირდა. 65 წლის და უფროსი ასაკის წილი 14,3%-დან <span class="num">17,6%-მდე</span> გაიზარდა, ეს 692 700 ადამიანია.</p>',
+  a1: '<p>ბავშვების (0–14) წილი ოდნავ გაიზარდა, 18,6%-დან 19,6%-მდე. ზეწოლა შუაშია: შრომისუნარიან ასაკში ნაკლები ადამიანი მეტ ადამიანს უჭერს მხარს ორივე მხრიდან.</p>',
+  z0: '<h2>ვინ ითვლება</h2><p>2024 წლის აღწერა ითვლის ყველას, ვინც საქართველოში 12 თვეზე მეტხანს ცხოვრობს, მათ შორის <span class="num">133 857 უცხო ქვეყნის მოქალაქეს</span> (3,4%). საქართველოს მოქალაქეების რაოდენობა 2,5%-ით გაიზარდა, ანუ 5,8%-იანი ზრდის ნახევარზე ნაკლებით.</p>',
+  z1: '<p>უცხო ქვეყნის მოქალაქეთა ყველაზე დიდი ჯგუფები რუსეთიდან (37 715), ინდოეთიდან (23 925) და უკრაინიდან (11 542) არიან, შემდეგ მოდის აზერბაიჯანი და სომხეთი.</p>',
+  p0: '<h2>2040, თუ ათწლეული განმეორდება</h2><p>თუ ბოლო ათწლეული განმეორდება, 2040 წლისთვის საქართველოს მოსახლეობა დაახლოებით <span class="num">4,21 მილიონი</span> იქნება. მაგრამ ზრდა თითქმის მთლიანად თბილისსა და აჭარაზე მოდის: <span class="num">თბილისში ქვეყნის მოსახლეობის 39,7%</span> იცხოვრებს, 8 რეგიონი კი შემცირებას განაგრძობს, გურია 19,2%-ით.</p>',
+  p1: '<p>თუ არავინ შემოვიდოდა და არავინ წავიდოდა, საქართველო დაახლოებით <span class="num">3,86 მილიონამდე</span> შემცირდებოდა. გარდაცვლილთა რიცხვი შობილთა რიცხვს უკვე 11-დან 8 რეგიონში აჭარბებს, რაჭა-ლეჩხუმი და ქვემო სვანეთი კი მოსახლეობის მეხუთედს დაკარგავდა.</p>',
+  f_h: 'აირჩიე მომავალი',
+  f_lead: 'გადაწიე სლაიდერი და აირჩიე, 2015–2024 წლების მიგრაციის რა წილი გამეორდება ყოველწლიურად 2040 წლამდე. შობადობისა და სიკვდილიანობის სხვაობა 2022–2024 წლების ტემპით რჩება. ეს სცენარია და არა პროგნოზი.',
+  ex_h: 'იპოვე შენი რეგიონი',
+  ex_lead: 'აირჩიე რეგიონი და ნახე, როგორ და რატომ შეიცვალა აღწერებს შორის. ცხრილში თერთმეტივე ზრდის ტემპის მიხედვით არის დალაგებული.',
+  ex_lab: 'რეგიონი', th_r: 'რეგიონი', th_c: 'ცვლილება',
+  m_src: 'წყაროები', m_notes: 'შენიშვნები მონაცემებზე', m_next: 'სრულ ვერსიაში დაემატება',
+  coming: '<li>ყველა მუნიციპალიტეტი ნამდვილ რუკაზე, 2014 და 2024</li><li>სოფლები: დასახლებების დონის ცვლილება, როცა საქსტატი 2024 წლის ცხრილებს გამოაქვეყნებს</li><li>ამ გვერდის Angular ვერსია</li>',
+  foot: 'შექმნა გიორგი კუპრაშვილმა · <a href="https://github.com/GiorgiKuprashvili3">GitHub</a> · ამ გვერდზე ყველა რიცხვი საქსტატის ცხრილებიდან, შემოწმებული მონაცემთა ხაზით არის მიღებული.'
+};
+/*KA-END*/
+const STR = {
+  en: {since: '{p} since 2014', tb: 'Tbilisi, {p}', rural: 'rural residents, {p}', shrank: 'regional units shrank', ofN: '{a} of {b}',
+    lg_tb: 'Tbilisi', lg_grow: 'Adjara and Kvemo Kartli, which also grew', lg_shr: 'The 8 regions that shrank', lg_lost: '{n} squares: residents those 8 regions lost since 2014', lg_unit: 'One square = 1,000 residents in 2024',
+    dt: 'Data table', chart: 'Chart', t_bridge: 'Where the {n} came from', s_census: 'Source: Geostat census 2014, 2024', others: '8 other regions', othersS: '8 others', geTotal: 'Georgia, total', ge: 'Georgia', gain: 'Whole-country gain, {n}', gainS: 'Country gain', part: 'Part', change: 'Change',
+    t_map: 'Change 2014–2024, schematic map', t_bars: 'Population change 2014–2024, by region', s_map: 'Source: Geostat census 2014, 2024. Map is schematic, not to scale.', region: 'Region',
+    t_munis: 'Steepest municipal changes, 2014–2024', s_munis: 'Source: Geostat, Main Results of the 2024 Census (municipalities it highlights)', muni: 'Municipality', pct: '% change',
+    t_comp: 'Components of change, 2014–2024', t_comp2: 'Components of change, regions that shrank', s_comp: 'Source: Geostat censuses; births and deaths 2015–2024. Moving = total change minus births minus deaths.', nat: 'Births minus deaths', mig: 'Moving in and out', total: 'Total',
+    t_ur: 'Change in residents, 2014–2024', t_us: 'Share of people living in urban settlements, census years', s_us: 'Source: Geostat census releases, 1897–2024', urban: 'Urban', rural_: 'Rural', settle: 'Settlement type', census: 'Census', ushare: 'Urban share',
+    t_age: 'Share of population by age group, 2014 → 2024', ageg: 'Age group',
+    t_cit: 'Population counted in 2024, by citizenship', t_fc: 'Largest groups of foreign citizens, 2024', s_cit: 'Source: Geostat census 2024. “Not identified” is the remainder of the total.', group: 'Group', people: 'People', citz: 'Citizenship', l_cit: 'Georgian citizens', l_for: 'Foreign citizens', l_ni: 'Not identified',
+    c_res: 'residents in 2024', c_rankv: '#{a} of {b}', c_rank: 'by growth rate', c_share: "of Georgia's residents", c_urb: 'urban in 2014', c_nat: 'births minus deaths, 2015–2024', c_mig: 'moving in and out', lang: 'ქართული',
+    t_proj: 'Change 2024 → 2040 by region, if the decade repeats', t_proj0: 'Change 2024 → 2040 by region, with no migration', s_proj: 'Scenario, not a forecast. Built from Geostat census 2024 and births and deaths 2015–2024.',
+    p24: '2024', p40: '2040', f_lab: 'Migration compared with 2015–2024', f_ge: 'Georgia in 2040', f_vs: '{p} vs 2024', f_tb: "Tbilisi's share in 2040", f_shr: 'regions shrinking', f_reg: 'Region', f_chg: 'Change 2024 → 2040',
+    pr: ['None', 'Half', 'Same', '1.5×']},
+  ka: {since: '{p} 2014 წლიდან', tb: 'თბილისი, {p}', rural: 'სოფლის მოსახლეობა, {p}', shrank: 'რეგიონული ერთეული შემცირდა', ofN: '{a} / {b}',
+    lg_tb: 'თბილისი', lg_grow: 'აჭარა და ქვემო ქართლი, რომლებიც ასევე გაიზარდა', lg_shr: '8 რეგიონი, რომელიც შემცირდა', lg_lost: '{n} კვადრატი: მცხოვრებლები, რომლებიც ამ 8 რეგიონმა 2014 წლიდან დაკარგა', lg_unit: 'ერთი კვადრატი = 1 000 მცხოვრები 2024 წელს',
+    dt: 'მონაცემები', chart: 'დიაგრამა', t_bridge: 'საიდან მოვიდა {n}', s_census: 'წყარო: საქსტატი, აღწერა 2014, 2024', others: 'დანარჩენი 8 რეგიონი', othersS: 'დანარჩენი 8', geTotal: 'საქართველო, სულ', ge: 'საქართველო', gain: 'მთელი ქვეყნის ზრდა, {n}', gainS: 'ქვეყნის ზრდა', part: 'ნაწილი', change: 'ცვლილება',
+    t_map: 'ცვლილება 2014–2024, სქემატური რუკა', t_bars: 'მოსახლეობის ცვლილება 2014–2024, რეგიონების მიხედვით', s_map: 'წყარო: საქსტატი, აღწერა 2014, 2024. რუკა სქემატურია და არა მასშტაბური.', region: 'რეგიონი',
+    t_munis: 'ყველაზე მკვეთრი ცვლილებები მუნიციპალიტეტებში, 2014–2024', s_munis: 'წყარო: საქსტატი, 2024 წლის აღწერის ძირითადი შედეგები', muni: 'მუნიციპალიტეტი', pct: 'ცვლილება, %',
+    t_comp: 'ცვლილების კომპონენტები, 2014–2024', t_comp2: 'ცვლილების კომპონენტები, შემცირებული რეგიონები', s_comp: 'წყარო: საქსტატი, აღწერები; შობადობა და სიკვდილიანობა 2015–2024. მიგრაცია = სრული ცვლილება გამოკლებული ბუნებრივი მატება.', nat: 'შობადობა გამოკლებული სიკვდილიანობა', mig: 'მიგრაცია', total: 'სულ',
+    t_ur: 'მცხოვრებთა ცვლილება, 2014–2024', t_us: 'ქალაქად მცხოვრებთა წილი, აღწერების წლები', s_us: 'წყარო: საქსტატი, აღწერები, 1897–2024', urban: 'ქალაქი', rural_: 'სოფელი', settle: 'დასახლების ტიპი', census: 'აღწერა', ushare: 'ქალაქის წილი',
+    t_age: 'მოსახლეობის წილი ასაკობრივი ჯგუფების მიხედვით, 2014 → 2024', ageg: 'ასაკობრივი ჯგუფი',
+    t_cit: '2024 წელს აღრიცხული მოსახლეობა მოქალაქეობის მიხედვით', t_fc: 'უცხო ქვეყნის მოქალაქეთა ყველაზე დიდი ჯგუფები, 2024', s_cit: 'წყარო: საქსტატი, აღწერა 2024. „დაუდგენელი“ ჯამის ნაშთია.', group: 'ჯგუფი', people: 'ადამიანი', citz: 'მოქალაქეობა', l_cit: 'საქართველოს მოქალაქეები', l_for: 'უცხო ქვეყნის მოქალაქეები', l_ni: 'დაუდგენელი',
+    c_res: 'მცხოვრები 2024 წელს', c_rankv: '{a} / {b}', c_rank: 'ადგილი ზრდის ტემპით', c_share: 'საქართველოს მოსახლეობის', c_urb: 'ქალაქად, 2014', c_nat: 'შობადობა გამოკლებული სიკვდილიანობა, 2015–2024', c_mig: 'მიგრაცია', lang: 'English',
+    t_proj: 'ცვლილება 2024 → 2040, თუ ათწლეული განმეორდება', t_proj0: 'ცვლილება 2024 → 2040, მიგრაციის გარეშე', s_proj: 'სცენარი და არა პროგნოზი. საფუძველი: საქსტატი, აღწერა 2024, შობადობა და სიკვდილიანობა 2015–2024.',
+    p24: '2024', p40: '2040', f_lab: 'მიგრაცია 2015–2024 წლებთან შედარებით', f_ge: 'საქართველო 2040 წელს', f_vs: '{p} 2024 წელთან შედარებით', f_tb: 'თბილისის წილი 2040 წელს', f_shr: 'რეგიონი მცირდება', f_reg: 'რეგიონი', f_chg: 'ცვლილება 2024 → 2040',
+    pr: ['არცერთი', 'ნახევარი', 'იგივე', '1,5×']}
+};
+const NAMES = {
+  en: {short: {TB:'Tbilisi',AJ:'Adjara',GU:'Guria',IM:'Imereti',KA:'Kakheti',MM:'Mtskheta-Mtianeti',RL:'Racha-Lechkhumi',SZ:'Samegrelo',SJ:'Samtskhe-Javakheti',KK:'Kvemo Kartli',SK:'Shida Kartli'},
+       tiny: {TB:'Tbilisi',AJ:'Adjara',GU:'Guria',IM:'Imereti',KA:'Kakheti',MM:'Mtskheta',RL:'Racha',SZ:'Samegrelo',SJ:'Samtskhe',KK:'K. Kartli',SK:'S. Kartli'}},
+  ka: {short: {TB:'თბილისი',AJ:'აჭარა',GU:'გურია',IM:'იმერეთი',KA:'კახეთი',MM:'მცხეთა-მთიანეთი',RL:'რაჭა-ლეჩხუმი',SZ:'სამეგრელო',SJ:'სამცხე-ჯავახეთი',KK:'ქვემო ქართლი',SK:'შიდა ქართლი'},
+       tiny: {TB:'თბილისი',AJ:'აჭარა',GU:'გურია',IM:'იმერეთი',KA:'კახეთი',MM:'მცხეთა',RL:'რაჭა',SZ:'სამეგრელო',SJ:'სამცხე',KK:'ქ. ქართლი',SK:'შ. ქართლი'}}
+};
+const LOC = {
+  en: d3.formatLocale({decimal: '.', thousands: ',', grouping: [3], currency: ['', ''], minus: '−'}),
+  ka: d3.formatLocale({decimal: ',', thousands: ' ', grouping: [3], currency: ['', ''], minus: '−'})
+};
+let L = location.hash === '#ka' ? 'ka' : 'en';
+const T = (k, o = {}) => STR[L][k].replace(/\{(\w+)\}/g, (_, v) => o[v]);
+const fmt = v => LOC[L].format(',')(v), sfmt = v => LOC[L].format('+,')(v);
+const pfmt = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1).replace('.', L === 'ka' ? ',' : '.') + '%';
+const nameR = (id, size) => size === 'full' ? R.find(r => r.region_id === id)[L === 'ka' ? 'region_ka' : 'region_en'] : NAMES[L][size][id];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const tmp = document.createElement('i'); document.body.appendChild(tmp);
+const col = v => { tmp.style.color = `var(${v})`; return getComputedStyle(tmp).color; };
+const EN = {}; document.querySelectorAll('[data-k]').forEach(el => { EN[el.dataset.k] = el.innerHTML; });
+
+/* ---------- hero ---------- */
+const shrinkers = R.filter(r => r.change_abs <= 0);
+const lostSq = Math.round(-shrinkers.reduce((a, r) => a + r.change_abs, 0) / 1000);
+function hero() {
+  const tb = R.find(r => r.region_id === 'TB');
+  document.getElementById('kpis').innerHTML = [
+    [fmt(N.pop_2024), T('since', {p: `<span class="up">${pfmt(N.change_pct)}</span>`})],
+    [fmt(tb.pop_2024), T('tb', {p: `<span class="up">${pfmt(tb.change_pct)}</span>`})],
+    [sfmt(N.rural_change), T('rural', {p: `<span class="down">${pfmt(N.rural_change_pct)}</span>`})],
+    [T('ofN', {a: shrinkers.length, b: R.length}), T('shrank')]
+  ].map(([b, s]) => `<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join('');
+  document.getElementById('legend').innerHTML = `<span><i style="background:var(--grow)"></i>${T('lg_tb')}</span><span><i style="background:var(--grow);opacity:.45"></i>${T('lg_grow')}</span><span><i style="background:var(--muted)"></i>${T('lg_shr')}</span><span><i style="border:1.5px solid var(--loss)"></i>${T('lg_lost', {n: lostSq})}</span><span>${T('lg_unit')}</span>`;
+}
+const field = document.getElementById('field');
+function drawField() {
+  const W = field.clientWidth, H = field.clientHeight, dpr = devicePixelRatio || 1;
+  field.width = W * dpr; field.height = H * dpr;
+  const c = field.getContext('2d'); c.scale(dpr, dpr); c.clearRect(0, 0, W, H);
+  const sq = ids => R.filter(r => ids.includes(r.region_id)).reduce((a, r) => a + Math.round(r.pop_2024 / 1000), 0);
+  const counts = [sq(['TB']), sq(['AJ', 'KK']), sq(shrinkers.map(r => r.region_id)), lostSq];
+  const cells = counts.flatMap((n, k) => Array(n).fill(k));
+  const n = cells.length, step = Math.max(3, Math.floor(Math.sqrt(W * H / n))), cols = Math.floor(W / step), rows = Math.ceil(n / cols);
+  const sz = Math.max(2, step - (step > 6 ? 2 : 1)), offY = Math.max(0, (H - rows * step) / 2);
+  const grow = col('--grow'), muted = col('--muted'), loss = col('--loss');
+  cells.forEach((k, i) => {
+    const x = (i % cols) * step, y = offY + Math.floor(i / cols) * step;
+    if (k === 3) { c.strokeStyle = loss; c.lineWidth = 1; c.strokeRect(x + .5, y + .5, sz - 1, sz - 1); return; }
+    c.globalAlpha = k === 1 ? .45 : 1; c.fillStyle = k === 2 ? muted : grow; c.fillRect(x, y, sz, sz); c.globalAlpha = 1;
+  });
+}
+
+/* ---------- sticky chart ---------- */
+const svg = d3.select('#chart'), figEl = document.getElementById('fig');
+const scenes = {};
+let cur = {scene: 'bridge', s: 0};
+const hide = keep => svg.selectAll('g.scene').filter(function () { return this.dataset.name !== keep; }).transition().duration(DUR / 2).style('opacity', 0).on('end', function () { d3.select(this).remove(); });
+const layer = name => { let g = svg.select(`g.scene[data-name="${name}"]`); if (g.empty()) g = svg.append('g').attr('class', 'scene').attr('data-name', name).style('opacity', 0); g.transition().duration(DUR).style('opacity', 1); return g; };
+const t = () => d3.transition().duration(DUR).ease(d3.easeCubicInOut);
+const sel = (g, cls, data, key, tag = 'rect') => g.selectAll(`${tag}.${cls}`).data(data, key).join(e => e.append(tag).attr('class', cls));
+
+scenes.bridge = {
+  title: () => T('t_bridge', {n: fmt(N.change_abs)}), src: () => T('s_census'),
+  table: () => [[T('part'), T('change')], DATA.bridge.map(b => [bridgeName(b, 'full'), sfmt(b.value)])],
+  draw(g, s, W, H) {
+    const narrow = W < 520, m = {t: 36, r: 8, b: 48, l: 8};
+    let run = 0;
+    const bars = DATA.bridge.map((b, i) => { const a = b.kind === 'total' ? 0 : run; const e = b.kind === 'total' ? b.value : run + b.value; if (b.kind !== 'total') run = e; return {...b, a, e, i}; });
+    const peak = d3.max(bars, b => Math.max(b.a, b.e));
+    const x = d3.scaleBand(bars.map(b => b.id), [m.l, W - m.r]).padding(.3), y = d3.scaleLinear([0, peak * 1.1], [H - m.b, m.t]);
+    const vis = b => s === 0 ? b.kind === 'total' : s === 1 ? (b.kind === 'total' || b.i === 0) : true;
+    const fill = b => b.kind === 'total' ? 'var(--ink)' : b.value > 0 ? 'var(--grow)' : 'var(--loss)';
+    sel(g, 'base', [0], d => d, 'line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0)).attr('stroke', 'var(--ink)');
+    sel(g, 'bar', bars, d => d.id).attr('x', d => x(d.id)).attr('width', x.bandwidth()).attr('fill', fill)
+      .transition(t()).attr('y', d => vis(d) ? y(Math.max(d.a, d.e)) : y(0)).attr('height', d => vis(d) ? Math.abs(y(d.a) - y(d.e)) : 0);
+    sel(g, 'link', bars.slice(0, -1), d => d.id, 'line').attr('stroke', 'var(--sub)').attr('stroke-dasharray', '3 3')
+      .attr('x1', d => x(d.id) + x.bandwidth()).attr('x2', d => x(bars[d.i + 1].id)).attr('y1', d => y(d.e)).attr('y2', d => y(d.e))
+      .transition(t()).style('opacity', s === 2 ? 1 : 0);
+    const gain = N.change_abs;
+    sel(g, 'ref', [0], d => d, 'line').attr('x1', m.l).attr('x2', W - m.r).attr('stroke', 'var(--ink)').attr('stroke-dasharray', '6 4')
+      .transition(t()).attr('y1', y(gain)).attr('y2', y(gain)).style('opacity', s >= 1 ? .7 : 0);
+    sel(g, 'reflab', [0], d => d, 'text').attr('class', 'reflab q').attr('x', (x(bars[0].id) + x.bandwidth() + x(bars[bars.length - 1].id)) / 2).attr('text-anchor', 'middle')
+      .text(narrow ? T('gainS') : T('gain', {n: fmt(gain)})).transition(t()).attr('y', y(gain) - 8).style('opacity', s === 1 ? 1 : 0);
+    sel(g, 'val', bars, d => d.id, 'text').attr('class', 'val').attr('text-anchor', 'middle').attr('x', d => x(d.id) + x.bandwidth() / 2).style('font-weight', 600)
+      .text(d => sfmt(d.value)).transition(t()).attr('y', d => (d.value < 0 && d.kind !== 'total' ? y(d.e) + 18 : y(Math.max(d.a, d.e)) - 8)).style('opacity', d => vis(d) ? 1 : 0);
+    sel(g, 'cat', bars, d => d.id, 'text').attr('class', 'cat').attr('text-anchor', 'middle').attr('x', d => x(d.id) + x.bandwidth() / 2).attr('y', H - m.b + 20)
+      .text(d => bridgeName(d, narrow ? 'tiny' : 'short')).transition(t()).style('opacity', d => vis(d) ? 1 : 0);
+  }
+};
+function bridgeName(b, size) {
+  if (b.id === 'OTHER') return size === 'tiny' ? T('othersS') : T('others');
+  if (b.id === 'GE') return size === 'tiny' ? T('ge') : T('geTotal');
+  return nameR(b.id, size === 'full' ? 'full' : size);
+}
+
+scenes.regions = {
+  title: s => s === 0 ? T('t_map') : T('t_bars'), src: () => T('s_map'),
+  table: () => [[T('region'), '2014', '2024', T('change'), '%'], [...R].sort((a, b) => b.change_pct - a.change_pct).map(r => [nameR(r.region_id, 'full'), fmt(r.pop_2014), fmt(r.pop_2024), sfmt(r.change_abs), pfmt(r.change_pct)])],
+  draw(g, s, W, H) {
+    const narrow = W < 520, c0 = d3.min(R, r => r.tile_col);
+    const ts = Math.min((W - 8) / 5, (H - 8) / 3), gap = Math.max(4, ts * .06), ox = (W - ts * 5) / 2, oy = (H - ts * 3) / 2;
+    const sorted = [...R].sort((a, b) => b.change_pct - a.change_pct);
+    const LW = narrow ? 112 : 168, VW = narrow ? 64 : 120, m = {t: 8, b: 8};
+    const x = d3.scaleLinear([-12, 22], [LW + 8, W - VW]), yb = d3.scaleBand(sorted.map(r => r.region_id), [m.t, H - m.b]).padding(.28);
+    const hi = s === 2 ? ['SZ', 'IM'] : null;
+    const op = r => s === 0 ? Math.min(1, .2 + Math.abs(r.change_pct) / 21 * .8) : (hi && !hi.includes(r.region_id) ? .25 : 1);
+    sel(g, 'zero', [0], d => d, 'line').attr('stroke', 'var(--ink)').transition(t()).attr('x1', x(0)).attr('x2', x(0)).attr('y1', m.t).attr('y2', H - m.b).style('opacity', s ? 1 : 0);
+    sel(g, 'r', R, d => d.region_id).attr('fill', d => d.change_abs > 0 ? 'var(--grow)' : 'var(--loss)')
+      .transition(t()).attr('rx', s ? 0 : 6)
+      .attr('x', d => s ? x(Math.min(0, d.change_pct)) : ox + (d.tile_col - c0) * ts + gap / 2)
+      .attr('y', d => s ? yb(d.region_id) : oy + d.tile_row * ts + gap / 2)
+      .attr('width', d => s ? Math.abs(x(d.change_pct) - x(0)) : ts - gap)
+      .attr('height', d => s ? yb.bandwidth() : ts - gap).attr('fill-opacity', op);
+    const tileTxt = d => Math.abs(d.change_pct) > 9 ? 'var(--bg)' : 'var(--ink)';
+    const tfs = ts < 90 ? (L === 'ka' ? '9.5px' : '10.5px') : (L === 'ka' ? '11px' : '12px');
+    sel(g, 'tn', R, d => d.region_id, 'text').attr('class', 'tn nos').attr('text-anchor', 'middle').style('font-size', tfs).style('fill', tileTxt)
+      .attr('x', d => ox + (d.tile_col - c0) * ts + ts / 2).attr('y', d => oy + d.tile_row * ts + ts / 2 - 4)
+      .text(d => ts < 110 || L === 'ka' ? nameR(d.region_id, 'tiny') : nameR(d.region_id, 'short').replace('-Javakheti', '-J.').replace('-Mtianeti', '-M.').replace('-Lechkhumi', '-L.'))
+      .transition(t()).style('opacity', s ? 0 : 1);
+    sel(g, 'tv', R, d => d.region_id, 'text').attr('class', 'tv nos').attr('text-anchor', 'middle').style('font-weight', 600).style('font-size', ts < 90 ? '13px' : '16px').style('fill', tileTxt)
+      .attr('x', d => ox + (d.tile_col - c0) * ts + ts / 2).attr('y', d => oy + d.tile_row * ts + ts / 2 + 16).text(d => pfmt(d.change_pct))
+      .transition(t()).style('opacity', s ? 0 : 1);
+    sel(g, 'bn', R, d => d.region_id, 'text').attr('class', 'bn').attr('x', 0).text(d => nameR(d.region_id, narrow ? 'tiny' : 'short'))
+      .transition(t()).attr('y', d => yb(d.region_id) + yb.bandwidth() / 2 + 4).style('opacity', d => s ? (hi && !hi.includes(d.region_id) ? .45 : 1) : 0);
+    sel(g, 'bv', R, d => d.region_id, 'text').attr('class', 'bv').style('font-weight', 600)
+      .text(d => (hi && hi.includes(d.region_id)) ? (narrow ? sfmt(d.change_abs) : `${pfmt(d.change_pct)} · ${sfmt(d.change_abs)}`) : pfmt(d.change_pct))
+      .attr('text-anchor', d => d.change_pct < 0 ? 'end' : 'start')
+      .transition(t()).attr('x', d => d.change_pct < 0 ? x(d.change_pct) - 6 : x(d.change_pct) + 6).attr('y', d => yb(d.region_id) + yb.bandwidth() / 2 + 4)
+      .style('opacity', d => s ? (hi && !hi.includes(d.region_id) ? .45 : 1) : 0);
+  }
+};
+
+scenes.munis = {
+  title: () => T('t_munis'), src: () => T('s_munis'),
+  table: () => [[T('muni'), T('region'), T('pct')], DATA.municipalities.map(d => [mName(d), nameR(d.region_id, 'full'), pfmt(d.change_pct_2014_2024)])],
+  draw(g, s, W, H) {
+    const narrow = W < 520, M = DATA.municipalities, LW = narrow ? 92 : 190, m = {t: 8, b: 28};
+    const x = d3.scaleLinear([-32, 58], [LW + 8, W - (narrow ? 44 : 56)]), y = d3.scaleBand(M.map(d => d.municipality_en), [m.t, H - m.b]).padding(.2);
+    const sets = [null, ['Batumi', 'Khulo', 'Shuakhevi'], ['Tkibuli', 'Tskaltubo', 'Tsageri'], ['Kazbegi', 'Lentekhi']], hi = sets[s];
+    const on = d => !hi || hi.includes(d.municipality_en), clr = d => d.change_pct_2014_2024 > 0 ? 'var(--grow)' : 'var(--loss)';
+    const cy = d => y(d.municipality_en) + y.bandwidth() / 2;
+    sel(g, 'zero', [0], d => d, 'line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', m.t).attr('y2', H - m.b).attr('stroke', 'var(--ink)');
+    sel(g, 'tick', [-25, 25, 50], d => d, 'text').attr('class', 'tick q').attr('text-anchor', 'middle').attr('x', d => x(d)).attr('y', H - 8).text(d => pfmt(d).replace(/[.,]0%/, '%'));
+    sel(g, 'stem', M, d => d.municipality_en, 'line').attr('stroke', clr).attr('stroke-width', 2).attr('y1', cy).attr('y2', cy).attr('x1', x(0))
+      .transition(t()).attr('x2', d => x(d.change_pct_2014_2024)).style('opacity', d => on(d) ? 1 : .22);
+    sel(g, 'dot', M, d => d.municipality_en, 'circle').attr('fill', clr).attr('r', 6).attr('cy', cy)
+      .transition(t()).attr('cx', d => x(d.change_pct_2014_2024)).style('opacity', d => on(d) ? 1 : .22);
+    sel(g, 'mn', M, d => d.municipality_en, 'text').attr('class', 'mn').attr('x', 0).attr('y', d => cy(d) + 4)
+      .text(d => narrow ? mName(d) : `${mName(d)} · ${nameR(d.region_id, 'tiny')}`).transition(t()).style('opacity', d => on(d) ? 1 : .4).style('font-weight', d => hi && on(d) ? 600 : 400);
+    sel(g, 'mv', M, d => d.municipality_en, 'text').attr('class', 'mv').style('font-weight', 600).attr('y', d => cy(d) + 4)
+      .attr('text-anchor', d => d.change_pct_2014_2024 < 0 && !narrow ? 'end' : 'start').attr('x', d => d.change_pct_2014_2024 < 0 ? (narrow ? x(0) + 8 : x(d.change_pct_2014_2024) - 10) : x(d.change_pct_2014_2024) + 10)
+      .text(d => pfmt(d.change_pct_2014_2024)).transition(t()).style('opacity', d => on(d) ? 1 : .35);
+  }
+};
+const mName = d => L === 'ka' ? d.municipality_ka : d.municipality_en;
+
+scenes.comp = {
+  title: s => s === 2 ? T('t_comp2') : T('t_comp'), src: () => T('s_comp'),
+  table: s => [[T('region'), T('nat'), T('mig'), T('total')], compRows(s).map(r => [nameR(r.region_id, 'full'), sfmt(r.natural_2015_2024), sfmt(r.residual_2015_2024), sfmt(r.change_abs)])],
+  draw(g, s, W, H) {
+    const narrow = W < 520, rows = compRows(s), stack = narrow || L === 'ka';
+    const vals = rows.flatMap(r => [r.natural_2015_2024, r.residual_2015_2024]);
+    const lo = Math.min(0, d3.min(vals)), hi = Math.max(0, d3.max(vals)), pad = (hi - lo) * .03;
+    const LW = narrow ? 84 : 150, VW = narrow ? 62 : 96, m = {t: stack ? 54 : 34, b: 6};
+    const x = d3.scaleLinear([lo - pad, hi + pad], [LW + 8, W - VW - (narrow ? 66 : 64)]), y = d3.scaleBand(rows.map(r => r.region_id), [m.t, H - m.b]).padding(.24);
+    const hiSet = s === 1 ? ['TB'] : s === 2 ? ['IM', 'SZ'] : null, on = r => !hiSet || hiSet.includes(r.region_id), half = y.bandwidth() / 2;
+    const lg = [{k: 'nat', f: 'var(--ink)', o: .78}, {k: 'mig', f: 'var(--grow)', o: 1}];
+    sel(g, 'lgs', lg, d => d.k).attr('width', 12).attr('height', 12).attr('fill', d => d.f).attr('fill-opacity', d => d.o)
+      .attr('x', (d, i) => stack ? 0 : (i ? 220 : 0)).attr('y', (d, i) => stack && i ? 26 : 4);
+    sel(g, 'lgt', lg, d => d.k, 'text').attr('class', 'lgt').text(d => T(d.k))
+      .attr('x', (d, i) => (stack ? 0 : (i ? 220 : 0)) + 18).attr('y', (d, i) => (stack && i ? 26 : 4) + 11);
+    sel(g, 'tot', [0], d => d, 'text').attr('class', 'tot q').attr('text-anchor', 'end').attr('x', W).attr('y', m.t - 8).text(T('total'));
+    sel(g, 'zero', [0], d => d, 'line').attr('stroke', 'var(--ink)').attr('y1', m.t - 4).attr('y2', H - m.b).transition(t()).attr('x1', x(0)).attr('x2', x(0));
+    const bar = (cls, key, dy, f, o) => sel(g, cls, rows, d => d.region_id).attr('fill', f).attr('fill-opacity', o)
+      .transition(t()).attr('x', d => x(Math.min(0, d[key]))).attr('width', d => Math.abs(x(d[key]) - x(0)))
+      .attr('y', d => y(d.region_id) + dy).attr('height', half - 1).style('opacity', d => on(d) ? 1 : .25);
+    bar('cn', 'natural_2015_2024', 0, 'var(--ink)', .78);
+    bar('cm', 'residual_2015_2024', half, 'var(--grow)', 1);
+    sel(g, 'cl', rows, d => d.region_id, 'text').attr('class', 'cl').text(d => nameR(d.region_id, narrow ? 'tiny' : 'short')).attr('x', 0)
+      .transition(t()).attr('y', d => y(d.region_id) + half + 4).style('opacity', d => on(d) ? 1 : .45).style('font-weight', d => hiSet && on(d) ? 600 : 400);
+    sel(g, 'ct', rows, d => d.region_id, 'text').attr('class', 'ct').attr('text-anchor', 'end').attr('x', W).text(d => sfmt(d.change_abs))
+      .transition(t()).attr('y', d => y(d.region_id) + half + 4).style('opacity', d => on(d) ? 1 : .45).style('font-weight', d => hiSet && on(d) ? 600 : 400);
+    const vlab = (cls, key, dy) => sel(g, cls, rows, d => d.region_id, 'text').attr('class', cls).style('font-size', '12px').text(d => sfmt(d[key]))
+      .attr('text-anchor', d => d[key] < 0 ? 'end' : 'start')
+      .transition(t()).attr('x', d => d[key] < 0 ? (x(d[key]) - 4 < LW + 60 ? x(0) + 4 : x(d[key]) - 4) : x(d[key]) + 4)
+      .attr('text-anchor', d => d[key] < 0 && x(d[key]) - 4 >= LW + 60 ? 'end' : 'start')
+      .attr('y', d => y(d.region_id) + dy + half / 2 + 4).style('opacity', d => hiSet && on(d) ? 1 : 0);
+    vlab('vn', 'natural_2015_2024', 0);
+    vlab('vm', 'residual_2015_2024', half);
+  }
+};
+const compRows = s => (s < 2 ? [...R] : R.filter(r => r.change_abs <= 0)).sort((a, b) => b.change_abs - a.change_abs);
+
+scenes.urban = {
+  title: s => s === 0 ? T('t_ur') : T('t_us'), src: s => s === 0 ? T('s_census') : T('s_us'),
+  table: s => s === 0 ? [[T('settle'), '2014', '2024', T('change')], [[T('urban'), fmt(N.urban_2014), fmt(N.urban_2024), sfmt(N.urban_change)], [T('rural_'), fmt(N.rural_2014), fmt(N.rural_2024), sfmt(N.rural_change)]]]
+    : [[T('census'), T('ushare')], DATA.urban_share.map(d => [d.year, pfmt(d.urban_pct).replace('+', '')])],
+  draw(g, s, W, H) {
+    const narrow = W < 520, rows = [{k: 'urban', v: N.urban_change, p: N.urban_change_pct}, {k: 'rural_', v: N.rural_change, p: N.rural_change_pct}];
+    const xb = d3.scaleLinear([-150000, 360000], [narrow ? 64 : 90, W - 16]), yb = d3.scaleBand(rows.map(r => r.k), [H * .28, H * .68]).padding(.3);
+    sel(g, 'ub', rows, d => d.k).attr('y', d => yb(d.k)).attr('height', yb.bandwidth()).attr('fill', d => d.v > 0 ? 'var(--grow)' : 'var(--loss)')
+      .transition(t()).attr('x', d => s ? xb(0) : xb(Math.min(0, d.v))).attr('width', d => s ? 0 : Math.abs(xb(d.v) - xb(0)));
+    sel(g, 'ul', rows, d => d.k, 'text').attr('class', 'ul').attr('x', 0).attr('y', d => yb(d.k) + yb.bandwidth() / 2 + 5).style('font-weight', 600).text(d => T(d.k))
+      .transition(t()).style('opacity', s ? 0 : 1);
+    sel(g, 'uv', rows, d => d.k, 'text').attr('class', 'uv').style('font-weight', 600).attr('y', d => yb(d.k) - 8)
+      .text(d => `${sfmt(d.v)}  (${pfmt(d.p)})`).attr('text-anchor', d => d.v > 0 ? 'end' : 'start').attr('x', d => xb(d.v))
+      .transition(t()).style('opacity', s ? 0 : 1);
+    const Ls = DATA.urban_share, m = {t: 24, r: narrow ? 44 : 56, b: 32, l: 36};
+    const x = d3.scaleLinear([1897, 2024], [m.l, W - m.r]), y = d3.scaleLinear([0, 70], [H - m.b, m.t]);
+    const area = d3.area().x(d => x(d.year)).y0(y(0)).y1(d => y(d.urban_pct)), line = d3.line().x(d => x(d.year)).y(d => y(d.urban_pct));
+    const vis = s ? 1 : 0;
+    sel(g, 'grid', [20, 40, 60], d => d, 'line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', d => y(d)).attr('y2', d => y(d)).attr('stroke', 'var(--rule)').transition(t()).style('opacity', vis);
+    sel(g, 'gl', [20, 40, 60], d => d, 'text').attr('class', 'gl q').attr('x', m.l - 6).attr('text-anchor', 'end').attr('y', d => y(d) + 4).text(d => d + '%').transition(t()).style('opacity', vis);
+    sel(g, 'ar', [Ls], () => 'a', 'path').attr('d', area).attr('fill', 'var(--grow)').attr('fill-opacity', .14).transition(t()).style('opacity', vis);
+    sel(g, 'ln', [Ls], () => 'l', 'path').attr('d', line).attr('fill', 'none').attr('stroke', 'var(--grow)').attr('stroke-width', 2.5).transition(t()).style('opacity', vis);
+    sel(g, 'pt', Ls, d => d.year, 'circle').attr('cx', d => x(d.year)).attr('cy', d => y(d.urban_pct)).attr('r', 3.5).attr('fill', 'var(--grow)').transition(t()).style('opacity', vis);
+    const lab = Ls.filter(d => [1897, 1959, 2002, 2024].includes(d.year));
+    sel(g, 'pl', lab, d => d.year, 'text').attr('class', 'pl').style('font-weight', d => d.year === 2024 ? 600 : 400).attr('text-anchor', d => d.year === 1897 ? 'start' : d.year === 2024 ? 'end' : 'middle')
+      .attr('x', d => x(d.year)).attr('y', d => y(d.urban_pct) + (d.year === 2002 ? 20 : -12)).text(d => pfmt(d.urban_pct).replace('+', '')).transition(t()).style('opacity', vis);
+    sel(g, 'yl', [1897, 1939, 1989, 2024], d => d, 'text').attr('class', 'yl q').attr('text-anchor', d => d === 2024 ? 'end' : d === 1897 ? 'start' : 'middle').attr('x', d => x(d)).attr('y', H - 10).text(d => d).transition(t()).style('opacity', vis);
+  }
+};
+
+scenes.age = {
+  title: () => T('t_age'), src: () => T('s_census'),
+  table: () => [[T('ageg'), '2014', '2024'], DATA.ages.map(d => [d.age_group.replace('-', '–'), pfmt(d.pct_2014).replace('+', ''), pfmt(d.pct_2024).replace('+', '')])],
+  draw(g, s, W, H) {
+    const narrow = W < 520, A = DATA.ages, x = d3.scaleLinear([0, narrow ? 82 : 75], [narrow ? 56 : 72, W - 24]), y = d3.scaleBand(A.map(d => d.age_group), [24, H - 40]).padding(.4);
+    const hi = s === 0 ? ['15-64', '65+'] : ['0-14'], on = d => hi.includes(d.age_group), cy = d => y(d.age_group) + y.bandwidth() / 2;
+    const clr = d => d.pct_2024 > d.pct_2014 ? 'var(--grow)' : 'var(--loss)', pc = v => pfmt(v).replace('+', '');
+    sel(g, 'ax', [0, 25, 50, 75], d => d, 'line').attr('x1', d => x(d)).attr('x2', d => x(d)).attr('y1', 16).attr('y2', H - 36).attr('stroke', 'var(--rule)');
+    sel(g, 'axl', [0, 25, 50, 75], d => d, 'text').attr('class', 'axl q').attr('text-anchor', 'middle').attr('x', d => x(d)).attr('y', H - 14).text(d => d + '%');
+    sel(g, 'an', A, d => d.age_group, 'text').attr('class', 'an').attr('x', 0).attr('y', d => cy(d) + 5).style('font-weight', 600).text(d => d.age_group.replace('-', '–'))
+      .transition(t()).style('opacity', d => on(d) ? 1 : .4);
+    sel(g, 'link', A, d => d.age_group, 'line').attr('y1', cy).attr('y2', cy).attr('stroke', clr).attr('stroke-width', 3).attr('x1', d => x(d.pct_2014))
+      .transition(t()).attr('x2', d => x(d.pct_2024)).style('opacity', d => on(d) ? 1 : .3);
+    sel(g, 'o', A, d => d.age_group, 'circle').attr('cx', d => x(d.pct_2014)).attr('cy', cy).attr('r', 7).attr('fill', 'var(--bg)').attr('stroke', 'var(--sub)').attr('stroke-width', 2)
+      .transition(t()).style('opacity', d => on(d) ? 1 : .35);
+    sel(g, 'n', A, d => d.age_group, 'circle').attr('cy', cy).attr('r', 8).attr('fill', clr).attr('cx', d => x(d.pct_2014))
+      .transition(t()).attr('cx', d => x(d.pct_2024)).style('opacity', d => on(d) ? 1 : .35);
+    sel(g, 'l14', A, d => d.age_group, 'text').attr('class', 'l14 q').attr('text-anchor', d => d.pct_2024 > d.pct_2014 ? 'end' : 'start')
+      .attr('x', d => x(d.pct_2014) + (d.pct_2024 > d.pct_2014 ? -12 : 12)).attr('y', d => cy(d) + 5).text(d => narrow ? pc(d.pct_2014) : `2014: ${pc(d.pct_2014)}`).transition(t()).style('opacity', d => on(d) ? 1 : 0);
+    sel(g, 'l24', A, d => d.age_group, 'text').attr('class', 'l24').style('font-weight', 600).attr('text-anchor', d => d.pct_2024 > d.pct_2014 ? 'start' : 'end')
+      .attr('x', d => x(d.pct_2024) + (d.pct_2024 > d.pct_2014 ? 13 : -13)).attr('y', d => cy(d) + 5).text(d => pc(d.pct_2024)).transition(t()).style('opacity', d => on(d) ? 1 : .35);
+  }
+};
+
+scenes.cit = {
+  title: s => s === 0 ? T('t_cit') : T('t_fc'), src: () => T('s_cit'),
+  table: s => s === 0 ? [[T('group'), T('people')], DATA.citizenship.map((d, i) => [T(['l_cit', 'l_for', 'l_ni'][i]), fmt(d.persons)])] : [[T('citz'), T('people')], DATA.foreign_top5.map(d => [L === 'ka' ? d.citizenship_ka : d.citizenship, fmt(d.persons)])],
+  draw(g, s, W, H) {
+    const C = DATA.citizenship, tot = d3.sum(C, d => d.persons), narrow = W < 520;
+    let acc = 0; const segs = C.map((d, i) => { const a = acc; acc += d.persons; return {...d, a, i}; });
+    const xs = d3.scaleLinear([0, tot], [0, W - 2]), bh = Math.min(64, H * .14), by = H * .32;
+    const fills = ['var(--muted)', 'var(--grow)', 'var(--sub)'];
+    sel(g, 'seg', segs, d => d.group).attr('y', by).attr('height', bh).attr('fill', d => fills[d.i])
+      .transition(t()).attr('x', d => xs(d.a)).attr('width', d => Math.max(1, xs(d.persons))).style('opacity', s ? 0 : 1);
+    const labs = [
+      {k: 'a', t: narrow ? `${T('l_cit')}: ${fmt(C[0].persons)}` : `${T('l_cit')} · ${fmt(C[0].persons)} (${pfmt(C[0].share_pct).replace('+', '')})`, x: 0, a: 'start', y: by + bh + 26},
+      {k: 'b', t: `${T('l_for')} · ${fmt(C[1].persons)} (${pfmt(C[1].share_pct).replace('+', '')})`, x: W - 2, a: 'end', y: by - 14},
+      {k: 'c', t: `${T('l_ni')} · ${fmt(C[2].persons)}`, x: W - 2, a: 'end', y: by + bh + (narrow ? 48 : 26)}];
+    sel(g, 'cl', labs, d => d.k, 'text').attr('class', (d, i) => i === 2 ? 'cl q' : 'cl').style('font-weight', (d, i) => i === 1 ? 600 : 400).attr('x', d => d.x).attr('y', d => d.y).attr('text-anchor', d => d.a)
+      .text(d => d.t).transition(t()).style('opacity', s ? 0 : 1);
+    const F = DATA.foreign_top5, LW = narrow ? 92 : 120, x = d3.scaleLinear([0, d3.max(F, d => d.persons)], [LW, W - 70]), y = d3.scaleBand(F.map(d => d.citizenship), [24, H - 24]).padding(.3);
+    sel(g, 'fb', F, d => d.citizenship).attr('x', LW).attr('y', d => y(d.citizenship)).attr('height', y.bandwidth()).attr('fill', 'var(--grow)')
+      .transition(t()).attr('width', d => s ? x(d.persons) - LW : 0);
+    sel(g, 'fn', F, d => d.citizenship, 'text').attr('class', 'fn').attr('x', 0).attr('y', d => y(d.citizenship) + y.bandwidth() / 2 + 5).text(d => L === 'ka' ? d.citizenship_ka : d.citizenship).transition(t()).style('opacity', s ? 1 : 0);
+    sel(g, 'fv', F, d => d.citizenship, 'text').attr('class', 'fv').style('font-weight', 600).attr('x', d => x(d.persons) + 8).attr('y', d => y(d.citizenship) + y.bandwidth() / 2 + 5).text(d => fmt(d.persons)).transition(t()).style('opacity', s ? 1 : 0);
+  }
+};
+
+const P = DATA.projection;
+const projAt = (r, m) => r.pop_2024 + P.years_ahead * (r.nat_per_year + m * r.mig_per_year);
+scenes.proj = {
+  title: s => s === 0 ? T('t_proj') : T('t_proj0'), src: () => T('s_proj'),
+  table: s => [[T('region'), '2024', '2040', '%'], P.regions.map(r => [nameR(r.region_id, 'full'), fmt(r.pop_2024), fmt(s ? r.pop_2040_m0 : r.pop_2040_m1), pfmt(s ? r.chg_pct_m0 : r.chg_pct_m1)])],
+  draw(g, s, W, H) {
+    const narrow = W < 520, key = s ? 'chg_pct_m0' : 'chg_pct_m1';
+    const rows = [...P.regions].sort((a, b) => b.chg_pct_m1 - a.chg_pct_m1);
+    const LW = narrow ? 92 : 168, VW = narrow ? 56 : 72, m = {t: 30, b: 8};
+    const x = d3.scaleLinear([-22, 28], [LW + 8, W - VW]), y = d3.scaleBand(rows.map(r => r.region_id), [m.t, H - m.b]).padding(.28);
+    const tot = s ? P.national.pop_2040_m0 : P.national.pop_2040_m1;
+    sel(g, 'ph', [0], d => d, 'text').attr('class', 'ph').style('font-weight', 600).attr('x', 0).attr('y', 14)
+      .text(`${T('ge')} 2040: ${fmt(tot)} (${pfmt((tot / N.pop_2024 - 1) * 100)})`);
+    sel(g, 'zero', [0], d => d, 'line').attr('stroke', 'var(--ink)').attr('x1', x(0)).attr('x2', x(0)).attr('y1', m.t - 4).attr('y2', H - m.b);
+    sel(g, 'pb', rows, d => d.region_id).attr('y', d => y(d.region_id)).attr('height', y.bandwidth())
+      .transition(t()).attr('fill', d => d[key] > 0 ? 'var(--grow)' : 'var(--loss)').attr('x', d => x(Math.min(0, d[key]))).attr('width', d => Math.abs(x(d[key]) - x(0)));
+    sel(g, 'pn', rows, d => d.region_id, 'text').attr('class', 'pn').attr('x', 0).attr('y', d => y(d.region_id) + y.bandwidth() / 2 + 4).text(d => nameR(d.region_id, narrow ? 'tiny' : 'short'));
+    sel(g, 'pv', rows, d => d.region_id, 'text').attr('class', 'pv').style('font-weight', 600).attr('y', d => y(d.region_id) + y.bandwidth() / 2 + 4)
+      .text(d => pfmt(d[key])).transition(t()).attr('text-anchor', d => d[key] < 0 && x(d[key]) - 6 > LW + 48 ? 'end' : 'start').attr('x', d => d[key] < 0 ? (x(d[key]) - 6 > LW + 48 ? x(d[key]) - 6 : x(0) + 6) : x(d[key]) + 6);
+  }
+};
+
+/* ---------- choose a future ---------- */
+const mig = document.getElementById('mig');
+function future() {
+  const mm = +mig.value / 100;
+  document.getElementById('miglab').textContent = T('f_lab');
+  document.getElementById('migval').textContent = `${mig.value}%`;
+  document.getElementById('presets').innerHTML = [0, 50, 100, 150].map((v, i) => `<button class="tbtn" data-v="${v}" aria-pressed="${+mig.value === v}">${esc(STR[L].pr[i])}</button>`).join('');
+  const res = P.regions.map(r => ({...r, p: projAt(r, mm)})), tot = d3.sum(res, r => r.p), tb = res.find(r => r.region_id === 'TB');
+  const shr = res.filter(r => r.p < r.pop_2024).length;
+  document.getElementById('fcard').innerHTML = `<div class="big">${fmt(Math.round(tot))}</div><span style="font-size:13px;color:var(--sub)">${esc(T('f_ge'))}</span>
+    <div class="facts"><div><b class="${tot > N.pop_2024 ? 'up' : 'down'}">${esc(sfmt(Math.round(tot - N.pop_2024)))}</b><span>${esc(T('f_vs', {p: pfmt((tot / N.pop_2024 - 1) * 100)}))}</span></div>
+    <div><b>${esc(pfmt(tb.p / tot * 100).replace('+', ''))}</b><span>${esc(T('f_tb'))}</span></div><div><b>${esc(T('ofN', {a: shr, b: R.length}))}</b><span>${esc(T('f_shr'))}</span></div></div>`;
+  const rows = res.map(r => ({...r, c: (r.p / r.pop_2024 - 1) * 100})).sort((a, b) => b.c - a.c), mx = 30;
+  document.getElementById('frows').innerHTML = `<div class="fhead"><span>${esc(T('f_reg'))}</span><span><span>−30%</span><span class="fmid">${esc(T('f_chg'))}</span><span>+30%</span></span><span></span></div>` + rows.map(r => {
+    const w = Math.min(50, Math.abs(r.c) / mx * 50), left = r.c < 0 ? 50 - w : 50;
+    return `<div class="fr"><span>${esc(nameR(r.region_id, innerWidth < 600 ? 'tiny' : 'short'))}</span><span class="trk"><i style="left:${left}%;width:${w}%;background:${r.c < 0 ? 'var(--loss)' : 'var(--grow)'}"></i></span><b class="${r.c < 0 ? 'down' : 'up'}">${esc(pfmt(r.c))}</b></div>`;
+  }).join('');
+}
+mig.addEventListener('input', future);
+document.getElementById('presets').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; mig.value = b.dataset.v; future(); });
+
+const resolve = (v, s) => typeof v === 'function' ? v(s) : v;
+function render() {
+  const W = figEl.clientWidth, H = figEl.clientHeight; if (!W || !H) return;
+  const sc = scenes[cur.scene];
+  hide(cur.scene);
+  sc.draw(layer(cur.scene), cur.s, W, H);
+  const title = resolve(sc.title, cur.s);
+  document.getElementById('figtitle').textContent = title;
+  document.getElementById('figsrc').textContent = resolve(sc.src, cur.s);
+  svg.attr('aria-label', title);
+  const [head, rows] = sc.table(cur.s);
+  dtab.innerHTML = `<table><thead><tr>${head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+const tbtn = document.getElementById('tbtn'), dtab = document.getElementById('dtab');
+const setT = () => { tbtn.textContent = dtab.classList.contains('on') ? T('chart') : T('dt'); };
+tbtn.addEventListener('click', () => { const on = dtab.classList.toggle('on'); tbtn.setAttribute('aria-expanded', on); setT(); });
+
+const steps = [...document.querySelectorAll('.step')];
+let active = -1;
+function onScroll() {
+  const trig = innerHeight * (innerWidth < 900 ? .72 : .55);
+  let k = 0; steps.forEach((el, i) => { if (el.getBoundingClientRect().top < trig) k = i; });
+  if (k === active) return;
+  active = k; steps.forEach((el, i) => el.classList.toggle('on', i === k));
+  cur = {scene: steps[k].dataset.scene, s: +steps[k].dataset.s}; render();
+}
+let ticking = false;
+addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; onScroll(); }); } }, {passive: true});
+
+/* ---------- explorer ---------- */
+const pick = document.getElementById('pick'), sorted = [...R].sort((a, b) => b.change_pct - a.change_pct);
+function explorer() {
+  const v = pick.value || 'IM';
+  pick.innerHTML = sorted.map(r => `<option value="${esc(r.region_id)}">${esc(nameR(r.region_id, 'full'))}</option>`).join('');
+  pick.value = v;
+  document.querySelector('#rtable tbody').innerHTML = sorted.map(r => `<tr data-id="${esc(r.region_id)}"><td>${esc(nameR(r.region_id, 'full'))}</td><td>${fmt(r.pop_2014)}</td><td>${fmt(r.pop_2024)}</td><td class="${r.change_abs > 0 ? 'up' : 'down'}">${esc(sfmt(r.change_abs))}</td><td class="${r.change_abs > 0 ? 'up' : 'down'}">${esc(pfmt(r.change_pct))}</td></tr>`).join('')
+    + `<tr><td><b>${esc(T('ge'))}</b></td><td><b>${fmt(N.pop_2014)}</b></td><td><b>${fmt(N.pop_2024)}</b></td><td class="up"><b>${esc(sfmt(N.change_abs))}</b></td><td class="up"><b>${esc(pfmt(N.change_pct))}</b></td></tr>`;
+  document.querySelectorAll('#rtable tbody tr[data-id]').forEach(tr => tr.addEventListener('click', () => { pick.value = tr.dataset.id; card(); }));
+  card();
+}
+function card() {
+  const r = R.find(d => d.region_id === pick.value), up = r.change_abs > 0, mx = Math.max(r.pop_2014, r.pop_2024);
+  const cls = v => v > 0 ? 'up' : 'down';
+  document.getElementById('rcard').innerHTML = `<div class="big">${fmt(r.pop_2024)}</div><span style="font-size:13px;color:var(--sub)">${esc(T('c_res'))}</span>
+  <div class="facts"><div><b class="${cls(r.change_abs)}">${esc(sfmt(r.change_abs))}</b><span>${esc(T('since', {p: pfmt(r.change_pct)}))}</span></div>
+  <div><b>${esc(T('c_rankv', {a: r.rank_change_pct, b: R.length}))}</b><span>${esc(T('c_rank'))}</span></div>
+  <div><b class="${cls(r.natural_2015_2024)}">${esc(sfmt(r.natural_2015_2024))}</b><span>${esc(T('c_nat'))}</span></div>
+  <div><b class="${cls(r.residual_2015_2024)}">${esc(sfmt(r.residual_2015_2024))}</b><span>${esc(T('c_mig'))}</span></div>
+  <div><b>${esc(pfmt(r.share_2024_pct).replace('+', ''))}</b><span>${esc(T('c_share'))}</span></div><div><b>${esc(pfmt(r.urban_share_2014_pct).replace('+', ''))}</b><span>${esc(T('c_urb'))}</span></div></div>
+  <div class="pair"><div><span>2014</span><i style="width:${r.pop_2014 / mx * 100}%;background:var(--muted)"></i></div><div><span>2024</span><i style="width:${r.pop_2024 / mx * 100}%;background:${up ? 'var(--grow)' : 'var(--loss)'}"></i></div></div>`;
+  document.querySelectorAll('#rtable tbody tr').forEach(tr => tr.classList.toggle('sel', tr.dataset.id === r.region_id));
+}
+pick.addEventListener('change', card);
+
+function methods() {
+  document.getElementById('srclist').innerHTML = Object.values(DATA.meta.sources).map(s => `<li><a href="${esc(s.url)}">${esc(s.name)}</a></li>`).join('');
+  document.getElementById('notes').innerHTML = (L === 'ka' ? DATA.meta.notes_ka : DATA.meta.notes).map(n => `<li>${esc(n)}</li>`).join('');
+}
+
+/* ---------- language switch ---------- */
+const langBtn = document.getElementById('lang');
+function applyLang() {
+  document.documentElement.lang = L;
+  document.querySelectorAll('[data-k]').forEach(el => { el.innerHTML = L === 'ka' ? KAH[el.dataset.k] : EN[el.dataset.k]; });
+  langBtn.textContent = T('lang'); langBtn.lang = L === 'ka' ? 'en' : 'ka';
+  hero(); explorer(); methods(); future(); setT();
+  svg.selectAll('*').remove(); render();
+}
+langBtn.addEventListener('click', () => { L = L === 'ka' ? 'en' : 'ka'; location.hash = L; applyLang(); });
+addEventListener('hashchange', () => { const n = location.hash === '#ka' ? 'ka' : 'en'; if (n !== L) { L = n; applyLang(); } });
+
+/* ---------- boot ---------- */
+const ro = new ResizeObserver(() => { drawField(); render(); }); ro.observe(figEl); ro.observe(field);
+const mo = new MutationObserver(drawField); mo.observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawField);
+applyLang(); drawField(); onScroll();
+}
+</script>
+</body>
+</html>

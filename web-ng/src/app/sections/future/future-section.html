@@ -1,0 +1,39 @@
+@let r = result();
+@let T = i18n.t;
+<div class="wrap">
+  <h2>{{ i18n.html('f_h') }}</h2>
+  <p class="lead">{{ i18n.html('f_lead') }}</p>
+  <div class="future">
+    <div>
+      <label for="mig" id="miglab">{{ T('f_lab') }}</label>
+      <div class="mrow">
+        <input type="range" id="mig" min="0" max="150" step="10" [value]="mig()" (input)="setMig($any($event.target).valueAsNumber)">
+        <output id="migval" for="mig">{{ mig() }}%</output>
+      </div>
+      <div class="presets" id="presets">
+        @for (v of presets; track v; let i = $index) {
+          <button class="tbtn" [attr.aria-pressed]="mig() === v" (click)="setMig(v)">{{ i18n.copy().ui.pr[i] }}</button>
+        }
+      </div>
+      <div class="card" id="fcard" aria-live="polite">
+        <div class="big">{{ i18n.fmt(Math.round(r.tot)) }}</div><span style="font-size:13px;color:var(--sub)">{{ T('f_ge') }}</span>
+        <div class="facts">
+          <div><b [class.up]="r.diff > 0" [class.down]="r.diff <= 0">{{ i18n.sfmt(Math.round(r.diff)) }}</b><span>{{ T('f_vs', { p: i18n.pfmt(r.diffPct) }) }}</span></div>
+          <div><b>{{ i18n.pfmt(r.tbShare).replace('+', '') }}</b><span>{{ T('f_tb') }}</span></div>
+          <div><b>{{ T('ofN', { a: r.shrinking, b: r.regionCount }) }}</b><span>{{ T('f_shr') }}</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="frows" id="frows">
+      <div class="fhead"><span>{{ T('f_reg') }}</span><span><span>−30%</span><span class="fmid">{{ T('f_chg') }}</span><span>+30%</span></span><span></span></div>
+      @for (row of r.rows; track row.id) {
+        @let b = bar(row.c);
+        <div class="fr">
+          <span>{{ i18n.name(row.id, nameSize()) }}</span>
+          <span class="trk"><i [style.left.%]="b.left" [style.width.%]="b.width" [style.background]="row.c < 0 ? 'var(--loss)' : 'var(--grow)'"></i></span>
+          <b [class.down]="row.c < 0" [class.up]="row.c >= 0">{{ i18n.pfmt(row.c) }}</b>
+        </div>
+      }
+    </div>
+  </div>
+</div>

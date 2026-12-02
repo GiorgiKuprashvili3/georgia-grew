@@ -1,0 +1,23 @@
+<div class="top">
+  <span class="tab">{{ i18n.html('tab') }}</span>
+  <!-- lang marks the button text as the OTHER language, so screen readers pronounce it right -->
+  <button class="tbtn" id="lang" [attr.lang]="i18n.lang() === 'ka' ? 'en' : 'ka'" (click)="i18n.toggle()">{{ i18n.t('lang') }}</button>
+</div>
+<h1>{{ i18n.html('h1') }}</h1>
+<p class="dek" [innerHTML]="i18n.html('dek')"></p>
+<p class="by">{{ i18n.html('by') }}</p>
+<div class="kpis" id="kpis">
+  @for (k of kpis(); track $index) {
+    <div class="kpi"><b>{{ k.value }}</b><span [innerHTML]="k.label"></span></div>
+  }
+</div>
+<div class="field" aria-hidden="true"><canvas id="field" appSquareField [segments]="segments()"></canvas></div>
+<div class="legend" id="legend">
+  @if (kpis().length) {
+    <span><i style="background:var(--grow)"></i>{{ i18n.t('lg_tb') }}</span>
+    <span><i style="background:var(--grow);opacity:.45"></i>{{ i18n.t('lg_grow') }}</span>
+    <span><i style="background:var(--muted)"></i>{{ i18n.t('lg_shr') }}</span>
+    <span><i style="border:1.5px solid var(--loss)"></i>{{ i18n.t('lg_lost', { n: lostSq() }) }}</span>
+    <span>{{ i18n.t('lg_unit') }}</span>
+  }
+</div>
